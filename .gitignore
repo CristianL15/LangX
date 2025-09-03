@@ -30,3 +30,6 @@ gradle.properties
 *.log
 .DS_Store
 
+/app/google-services.json
+
+
