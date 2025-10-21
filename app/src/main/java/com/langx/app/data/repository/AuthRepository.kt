@@ -1,0 +1,153 @@
+package com.langx.app.data.repository
+
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.firebase.auth.AuthCredential
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
+import com.langx.app.data.model.User
+import com.langx.app.util.Constants
+import com.langx.app.util.Resource
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class AuthRepository @Inject constructor(
+    private val auth: FirebaseAuth,
+    private val firestore: FirebaseFirestore
+) {
+    val currentUser: FirebaseUser? get() = auth.currentUser
+    
+    fun isUserAuthenticated(): Boolean = auth.currentUser != null
+    
+    suspend fun login(email: String, password: String): Resource<FirebaseUser> {
+        return try {
+            val result = auth.signInWithEmailAndPassword(email, password).await()
+            Resource.Success(result.user!!)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al iniciar sesión")
+        }
+    }
+    
+    suspend fun register(
+        email: String,
+        password: String,
+        displayName: String,
+        nativeLanguage: String,
+        learningLanguages: List<String>
+    ): Resource<FirebaseUser> {
+        return try {
+            android.util.Log.d("AuthRepository", "Iniciando registro para: $email")
+            
+            val result = auth.createUserWithEmailAndPassword(email, password).await()
+            val user = result.user!!
+            
+            android.util.Log.d("AuthRepository", "Usuario creado en Auth: ${user.uid}")
+            
+            // Crear perfil de usuario en Firestore
+            val userProfile = User(
+                uid = user.uid,
+                email = email,
+                displayName = displayName,
+                nativeLanguage = nativeLanguage,
+                learningLanguages = learningLanguages,
+                isOnline = true
+            )
+            
+            android.util.Log.d("AuthRepository", "Guardando perfil en Firestore...")
+            
+            firestore.collection(Constants.USERS_COLLECTION)
+                .document(user.uid)
+                .set(userProfile)
+                .await()
+            
+            android.util.Log.d("AuthRepository", "Registro completado exitosamente")
+            
+            Resource.Success(user)
+        } catch (e: Exception) {
+            android.util.Log.e("AuthRepository", "Error en registro: ${e.message}", e)
+            Resource.Error(e.message ?: "Error al registrarse")
+        }
+    }
+    
+    suspend fun loginWithGoogle(account: GoogleSignInAccount): Resource<FirebaseUser> {
+        return try {
+            val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+            val result = auth.signInWithCredential(credential).await()
+            val user = result.user!!
+            
+            // Verificar si el usuario ya existe en Firestore
+            val userDoc = firestore.collection(Constants.USERS_COLLECTION)
+                .document(user.uid)
+                .get()
+                .await()
+            
+            if (!userDoc.exists()) {
+                // Crear nuevo perfil si no existe
+                val userProfile = User(
+                    uid = user.uid,
+                    email = user.email ?: "",
+                    displayName = user.displayName ?: "",
+                    photoUrl = user.photoUrl?.toString() ?: "",
+                    isOnline = true
+                )
+                
+                firestore.collection(Constants.USERS_COLLECTION)
+                    .document(user.uid)
+                    .set(userProfile)
+                    .await()
+            } else {
+                // Actualizar estado a online
+                updateUserOnlineStatus(user.uid, true)
+            }
+            
+            Resource.Success(user)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al iniciar sesión con Google")
+        }
+    }
+    
+    suspend fun resetPassword(email: String): Resource<Unit> {
+        return try {
+            auth.sendPasswordResetEmail(email).await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al enviar correo de recuperación")
+        }
+    }
+    
+    suspend fun updatePassword(newPassword: String): Resource<Unit> {
+        return try {
+            auth.currentUser?.updatePassword(newPassword)?.await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al actualizar contraseña")
+        }
+    }
+    
+    suspend fun logout(): Resource<Unit> {
+        return try {
+            currentUser?.uid?.let { updateUserOnlineStatus(it, false) }
+            auth.signOut()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al cerrar sesión")
+        }
+    }
+    
+    suspend fun updateUserOnlineStatus(uid: String, isOnline: Boolean) {
+        try {
+            firestore.collection(Constants.USERS_COLLECTION)
+                .document(uid)
+                .update("isOnline", isOnline)
+                .await()
+        } catch (e: Exception) {
+            // Manejar error silenciosamente
+        }
+    }
+}
