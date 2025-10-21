@@ -1,0 +1,161 @@
+package com.langx.app.data.repository
+
+import android.net.Uri
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.storage.FirebaseStorage
+import com.langx.app.data.model.User
+import com.langx.app.util.Constants
+import com.langx.app.util.Resource
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class UserRepository @Inject constructor(
+    private val firestore: FirebaseFirestore,
+    private val storage: FirebaseStorage
+) {
+    
+    suspend fun getUserProfile(uid: String): Resource<User> {
+        return try {
+            val snapshot = firestore.collection(Constants.USERS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
+            
+            val user = snapshot.toObject(User::class.java)
+            if (user != null) {
+                Resource.Success(user)
+            } else {
+                Resource.Error("Usuario no encontrado")
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al obtener perfil")
+        }
+    }
+    
+    fun getUserProfileFlow(uid: String): Flow<Resource<User>> = callbackFlow {
+        val listener = firestore.collection(Constants.USERS_COLLECTION)
+            .document(uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(Resource.Error(error.message ?: "Error"))
+                    return@addSnapshotListener
+                }
+                
+                val user = snapshot?.toObject(User::class.java)
+                if (user != null) {
+                    trySend(Resource.Success(user))
+                } else {
+                    trySend(Resource.Error("Usuario no encontrado"))
+                }
+            }
+        
+        awaitClose { listener.remove() }
+    }
+    
+    suspend fun updateUserProfile(uid: String, updates: Map<String, Any>): Resource<Unit> {
+        return try {
+            firestore.collection(Constants.USERS_COLLECTION)
+                .document(uid)
+                .update(updates)
+                .await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al actualizar perfil")
+        }
+    }
+    
+    suspend fun uploadProfileImage(uid: String, imageUri: Uri): Resource<String> {
+        return try {
+            val filename = "profile_images/$uid/${UUID.randomUUID()}.jpg"
+            val storageRef = storage.reference.child(filename)
+            
+            storageRef.putFile(imageUri).await()
+            val downloadUrl = storageRef.downloadUrl.await()
+            
+            // Actualizar URL en Firestore
+            firestore.collection(Constants.USERS_COLLECTION)
+                .document(uid)
+                .update("photoUrl", downloadUrl.toString())
+                .await()
+            
+            Resource.Success(downloadUrl.toString())
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al subir imagen")
+        }
+    }
+    
+    suspend fun searchUsers(query: String, currentUserId: String): Resource<List<User>> {
+        return try {
+            val snapshot = firestore.collection(Constants.USERS_COLLECTION)
+                .orderBy("displayName")
+                .get()
+                .await()
+            
+            val users = snapshot.documents
+                .mapNotNull { it.toObject(User::class.java) }
+                .filter { 
+                    it.uid != currentUserId && 
+                    it.displayName.contains(query, ignoreCase = true)
+                }
+            
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al buscar usuarios")
+        }
+    }
+    
+    suspend fun getUsersByLanguage(
+        learningLanguage: String,
+        currentUserId: String
+    ): Resource<List<User>> {
+        return try {
+            val snapshot = firestore.collection(Constants.USERS_COLLECTION)
+                .whereArrayContains("learningLanguages", learningLanguage)
+                .get()
+                .await()
+            
+            val users = snapshot.documents
+                .mapNotNull { it.toObject(User::class.java) }
+                .filter { it.uid != currentUserId }
+            
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al buscar usuarios")
+        }
+    }
+    
+    suspend fun getAllUsers(currentUserId: String): Resource<List<User>> {
+        return try {
+            val snapshot = firestore.collection(Constants.USERS_COLLECTION)
+                .get()
+                .await()
+            
+            val users = snapshot.documents
+                .mapNotNull { it.toObject(User::class.java) }
+                .filter { it.uid != currentUserId }
+            
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al obtener usuarios")
+        }
+    }
+    
+    suspend fun updateFcmToken(uid: String, token: String): Resource<Unit> {
+        return try {
+            firestore.collection(Constants.USERS_COLLECTION)
+                .document(uid)
+                .update("fcmToken", token)
+                .await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al actualizar token")
+        }
+    }
+}
