@@ -276,45 +276,55 @@ class ChatRepository @Inject constructor(
     suspend fun updateMessageTranslation(
         chatId: String,
         messageId: String,
-        translatedText: String
+        translatedText: String,
+        userId: String
     ): Resource<Unit> {
         return try {
-            android.util.Log.d("ChatRepository", "Updating message $messageId with translation: $translatedText")
+            android.util.Log.d("ChatRepository", "Saving translation for user $userId on message $messageId")
             
-            val docRef = firestore.collection(Constants.CHATS_COLLECTION)
+            // Guardar la traducción en una subcolección personal del usuario
+            val translationRef = firestore.collection(Constants.CHATS_COLLECTION)
                 .document(chatId)
                 .collection(Constants.MESSAGES_COLLECTION)
                 .document(messageId)
+                .collection("translations")
+                .document(userId)
             
-            // Primero verificar que el documento existe
-            val doc = docRef.get().await()
-            if (!doc.exists()) {
-                android.util.Log.e("ChatRepository", "Message document does not exist!")
-                return Resource.Error("Mensaje no encontrado")
-            }
-            
-            android.util.Log.d("ChatRepository", "Message exists, updating fields...")
-            
-            // Usar set con merge en lugar de update para asegurar que los campos se actualicen
-            docRef.set(
+            translationRef.set(
                 hashMapOf(
                     "translatedText" to translatedText,
-                    "isTranslated" to true
-                ),
-                com.google.firebase.firestore.SetOptions.merge()
+                    "userId" to userId
+                )
             ).await()
             
-            android.util.Log.d("ChatRepository", "Translation updated successfully in Firestore")
-            
-            // Verificar que se actualizó
-            val updatedDoc = docRef.get().await()
-            val message = updatedDoc.toObject(Message::class.java)
-            android.util.Log.d("ChatRepository", "Verified update: isTranslated=${message?.isTranslated}, translatedText=${message?.translatedText}")
+            android.util.Log.d("ChatRepository", "Translation saved successfully for user $userId")
             
             Resource.Success(Unit)
         } catch (e: Exception) {
-            android.util.Log.e("ChatRepository", "Error updating translation", e)
+            android.util.Log.e("ChatRepository", "Error saving translation", e)
             Resource.Error(e.message ?: "Error al guardar traducción")
+        }
+    }
+    
+    suspend fun getMessageTranslation(
+        chatId: String,
+        messageId: String,
+        userId: String
+    ): String? {
+        return try {
+            val translationDoc = firestore.collection(Constants.CHATS_COLLECTION)
+                .document(chatId)
+                .collection(Constants.MESSAGES_COLLECTION)
+                .document(messageId)
+                .collection("translations")
+                .document(userId)
+                .get()
+                .await()
+            
+            translationDoc.getString("translatedText")
+        } catch (e: Exception) {
+            android.util.Log.e("ChatRepository", "Error getting translation", e)
+            null
         }
     }
     

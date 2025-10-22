@@ -173,6 +173,10 @@ class ChatViewModel @Inject constructor(
         }
     }
     
+    // Caché local de traducciones del usuario
+    private val _messageTranslations = MutableStateFlow<Map<String, String>>(emptyMap())
+    val messageTranslations: StateFlow<Map<String, String>> = _messageTranslations.asStateFlow()
+    
     fun translateMessage(message: Message) {
         val userId = auth.currentUser?.uid ?: return
         val chatId = currentChatId ?: return
@@ -213,12 +217,18 @@ class ChatViewModel @Inject constructor(
                 
                 translationResult.onSuccess { translatedText ->
                     android.util.Log.d("ChatViewModel", "Translation successful: $translatedText")
-                    // Guardar la traducción en Firestore
+                    
+                    // Guardar la traducción en Firestore (personal del usuario)
                     chatRepository.updateMessageTranslation(
                         chatId = chatId,
                         messageId = message.id,
-                        translatedText = translatedText
+                        translatedText = translatedText,
+                        userId = userId
                     )
+                    
+                    // Actualizar caché local
+                    _messageTranslations.value = _messageTranslations.value + (message.id to translatedText)
+                    
                     android.util.Log.d("ChatViewModel", "Translation saved to Firestore")
                 }
                 
@@ -229,6 +239,21 @@ class ChatViewModel @Inject constructor(
             } catch (e: Exception) {
                 android.util.Log.e("ChatViewModel", "Error in translateMessage: ${e.message}", e)
             }
+        }
+    }
+    
+    fun loadMessageTranslations(chatId: String, messageIds: List<String>) {
+        val userId = auth.currentUser?.uid ?: return
+        
+        viewModelScope.launch {
+            val translations = mutableMapOf<String, String>()
+            messageIds.forEach { messageId ->
+                val translatedText = chatRepository.getMessageTranslation(chatId, messageId, userId)
+                if (translatedText != null) {
+                    translations[messageId] = translatedText
+                }
+            }
+            _messageTranslations.value = translations
         }
     }
     

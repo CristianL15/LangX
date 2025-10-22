@@ -46,6 +46,7 @@ fun ChatScreen(
     val chatState by viewModel.chatState.collectAsState()
     val sendMessageState by viewModel.sendMessageState.collectAsState()
     val otherUserInfo by viewModel.otherUserInfo.collectAsState()
+    val messageTranslations by viewModel.messageTranslations.collectAsState()
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     
     var messageText by remember { mutableStateOf("") }
@@ -55,12 +56,14 @@ fun ChatScreen(
         viewModel.initializeChat(chatId, otherUserId, otherUserName, otherUserPhoto)
     }
     
-    // Auto-scroll al final cuando llegan nuevos mensajes
+    // Cargar traducciones cuando se cargan los mensajes
     LaunchedEffect(chatState) {
-        if (chatState is ChatState.Success) {
+        if (chatState is ChatState.Success && chatId != null) {
             val messages = (chatState as ChatState.Success).messages
             if (messages.isNotEmpty()) {
                 listState.animateScrollToItem(messages.size - 1)
+                // Cargar traducciones existentes para el usuario actual
+                viewModel.loadMessageTranslations(chatId, messages.map { it.id })
             }
         }
     }
@@ -160,6 +163,7 @@ fun ChatScreen(
                                     MessageItem(
                                         message = message,
                                         isOwnMessage = message.senderId == currentUserId,
+                                        translatedText = messageTranslations[message.id],
                                         onTranslateClick = { viewModel.translateMessage(message) }
                                     )
                                 }
@@ -239,6 +243,7 @@ fun ChatScreen(
 fun MessageItem(
     message: Message,
     isOwnMessage: Boolean,
+    translatedText: String? = null,
     onTranslateClick: () -> Unit
 ) {
     val clipboardManager = LocalClipboardManager.current
@@ -296,8 +301,8 @@ fun MessageItem(
                         )
                     }
                     
-                    // Mostrar traducción si existe
-                    if (!message.translatedText.isNullOrEmpty() && message.translatedText != message.text) {
+                    // Mostrar traducción si existe (solo para el usuario actual)
+                    if (!translatedText.isNullOrEmpty() && translatedText != message.text) {
                         Spacer(modifier = Modifier.height(8.dp))
                         
                         Divider(
@@ -317,7 +322,7 @@ fun MessageItem(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = message.translatedText,
+                                text = translatedText,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
