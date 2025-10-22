@@ -259,20 +259,7 @@ fun ProfileScreen(
                     
                     Spacer(modifier = Modifier.height(32.dp))
                     
-                    // Botones de acción
-                    Button(
-                        onClick = { navController.navigate(Screen.EditProfile.route) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                    ) {
-                        Icon(Icons.Default.Edit, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Editar Perfil")
-                    }
-                    
-                    Spacer(modifier = Modifier.height(16.dp))
-                    
+                    // Botón de cerrar sesión
                     OutlinedButton(
                         onClick = { showLogoutDialog = true },
                         modifier = Modifier
