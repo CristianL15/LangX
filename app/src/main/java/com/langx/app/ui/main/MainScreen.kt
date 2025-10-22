@@ -86,7 +86,7 @@ fun MainScreen(
         ) {
             when (selectedTab) {
                 0 -> ChatsTab()
-                1 -> FriendsTab()
+                1 -> FriendsTab(navController)
                 2 -> ProfileScreen(navController)
             }
         }
@@ -124,6 +124,7 @@ fun ChatsTab() {
 
 @Composable
 fun FriendsTab(
+    navController: NavController,
     viewModel: FriendsViewModel = hiltViewModel()
 ) {
     val friendsState by viewModel.friendsState.collectAsState()
@@ -180,7 +181,11 @@ fun FriendsTab(
                     items(state.friends) { friend ->
                         FriendItem(
                             friend = friend,
-                            onChatClick = { /* TODO: Navegar al chat */ }
+                            onChatClick = {
+                                navController.currentBackStackEntry?.savedStateHandle?.set("otherUserName", friend.displayName)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("otherUserPhoto", friend.photoUrl)
+                                navController.navigate(Screen.Chat.createRoute("new", friend.uid))
+                            }
                         )
                     }
                 }
