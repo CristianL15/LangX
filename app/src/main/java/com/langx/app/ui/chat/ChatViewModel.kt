@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.langx.app.data.model.Message
+import com.langx.app.data.model.User
 import com.langx.app.data.model.UserBasicInfo
 import com.langx.app.data.repository.ChatRepository
+import com.langx.app.data.repository.UserRepository
 import com.langx.app.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +33,7 @@ sealed class SendMessageState {
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
+    private val userRepository: UserRepository,
     private val auth: FirebaseAuth
 ) : ViewModel() {
     
@@ -53,27 +56,39 @@ class ChatViewModel @Inject constructor(
                 loadMessages(chatId)
                 markMessagesAsRead(chatId)
             } else {
-                // Crear nuevo chat
+                // Crear nuevo chat - cargar info del otro usuario desde Firestore
                 val userId = auth.currentUser?.uid ?: return@launch
-                val otherUserInfo = UserBasicInfo(
-                    uid = otherUserId,
-                    displayName = otherUserName,
-                    photoUrl = otherUserPhoto
-                )
                 
-                val result = chatRepository.getOrCreateChat(userId, otherUserId, otherUserInfo)
-                when (result) {
-                    is Resource.Success -> {
-                        currentChatId = result.data
-                        result.data?.let { 
-                            loadMessages(it)
-                            markMessagesAsRead(it)
+                // Obtener información completa del otro usuario desde Firestore
+                userRepository.getUserProfileFlow(otherUserId).collect { result ->
+                    if (result is Resource.Success && result.data != null) {
+                        val otherUser = result.data
+                        val otherUserInfo = UserBasicInfo(
+                            uid = otherUser.uid,
+                            displayName = otherUser.displayName,
+                            photoUrl = otherUser.photoUrl,
+                            isOnline = otherUser.isOnline
+                        )
+                        
+                        val chatResult = chatRepository.getOrCreateChat(userId, otherUserId, otherUserInfo)
+                        when (chatResult) {
+                            is Resource.Success -> {
+                                currentChatId = chatResult.data
+                                chatResult.data?.let { 
+                                    loadMessages(it)
+                                    markMessagesAsRead(it)
+                                }
+                            }
+                            is Resource.Error -> {
+                                _chatState.value = ChatState.Error(chatResult.message ?: "Error al crear chat")
+                            }
+                            is Resource.Loading -> {}
                         }
+                        // Solo necesitamos cargar una vez
+                        return@collect
+                    } else if (result is Resource.Error) {
+                        _chatState.value = ChatState.Error(result.message ?: "Error al cargar usuario")
                     }
-                    is Resource.Error -> {
-                        _chatState.value = ChatState.Error(result.message ?: "Error al crear chat")
-                    }
-                    is Resource.Loading -> {}
                 }
             }
         }

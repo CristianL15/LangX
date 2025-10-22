@@ -21,6 +21,8 @@ import coil3.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
 import com.langx.app.data.model.User
 import com.langx.app.navigation.Screen
+import com.langx.app.ui.chats.ChatsState
+import com.langx.app.ui.chats.ChatsViewModel
 import com.langx.app.ui.friends.FriendsState
 import com.langx.app.ui.friends.FriendsViewModel
 import com.langx.app.ui.profile.ProfileScreen
@@ -85,7 +87,7 @@ fun MainScreen(
                 )
         ) {
             when (selectedTab) {
-                0 -> ChatsTab()
+                0 -> ChatsTab(navController)
                 1 -> FriendsTab(navController)
                 2 -> ProfileScreen(navController)
             }
@@ -94,30 +96,211 @@ fun MainScreen(
 }
 
 @Composable
-fun ChatsTab() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+fun ChatsTab(
+    navController: NavController,
+    viewModel: ChatsViewModel = hiltViewModel()
+) {
+    val chatsState by viewModel.chatsState.collectAsState()
+    val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+    
+    LaunchedEffect(Unit) {
+        viewModel.loadChats()
+    }
+    
+    when (val state = chatsState) {
+        is ChatsState.Loading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        is ChatsState.Success -> {
+            if (state.chats.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Default.Chat,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "No hay chats",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Busca amigos y comienza a conversar",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 8.dp)
+                ) {
+                    items(state.chats) { chat ->
+                        val otherUserId = chat.participants.firstOrNull { it != currentUserId } ?: ""
+                        val otherUserInfo = chat.participantsInfo[otherUserId]
+                        val unreadCount = chat.unreadCount[currentUserId] ?: 0
+                        
+                        ChatListItem(
+                            chat = chat,
+                            otherUserName = otherUserInfo?.displayName ?: "Usuario",
+                            otherUserPhoto = otherUserInfo?.photoUrl ?: "",
+                            unreadCount = unreadCount,
+                            isOwnMessage = chat.lastMessageSenderId == currentUserId,
+                            onClick = {
+                                navController.currentBackStackEntry?.savedStateHandle?.set("otherUserName", otherUserInfo?.displayName ?: "")
+                                navController.currentBackStackEntry?.savedStateHandle?.set("otherUserPhoto", otherUserInfo?.photoUrl ?: "")
+                                navController.navigate(Screen.Chat.createRoute(chat.id, otherUserId))
+                            }
+                        )
+                    }
+                }
+            }
+        }
+        is ChatsState.Error -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        Icons.Default.Error,
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(state.message, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        is ChatsState.Idle -> {
+            // Estado inicial
+        }
+    }
+}
+
+@Composable
+fun ChatListItem(
+    chat: com.langx.app.data.model.Chat,
+    otherUserName: String,
+    otherUserPhoto: String,
+    unreadCount: Int,
+    isOwnMessage: Boolean,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = Icons.Default.Chat,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Foto de perfil
+            AsyncImage(
+                model = otherUserPhoto.ifEmpty { "https://ui-avatars.com/api/?name=$otherUserName&background=random" },
+                contentDescription = "Foto de $otherUserName",
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                "No hay chats",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                "Busca amigos y comienza a conversar",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            
+            Spacer(modifier = Modifier.width(12.dp))
+            
+            // Información del chat
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = otherUserName,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    
+                    chat.lastMessageTime?.let { timestamp ->
+                        Text(
+                            text = formatChatTimestamp(timestamp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                
+                Spacer(modifier = Modifier.height(4.dp))
+                
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (isOwnMessage) "Tú: ${chat.lastMessage}" else chat.lastMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (unreadCount > 0 && !isOwnMessage) 
+                            MaterialTheme.colorScheme.onSurface 
+                        else 
+                            MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
+                    
+                    if (unreadCount > 0) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            Text(
+                                text = if (unreadCount > 99) "99+" else unreadCount.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatChatTimestamp(date: java.util.Date): String {
+    val now = java.util.Calendar.getInstance()
+    val messageTime = java.util.Calendar.getInstance().apply { time = date }
+    
+    return when {
+        now.get(java.util.Calendar.DATE) == messageTime.get(java.util.Calendar.DATE) -> {
+            java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(date)
+        }
+        now.get(java.util.Calendar.YEAR) == messageTime.get(java.util.Calendar.YEAR) &&
+        now.get(java.util.Calendar.WEEK_OF_YEAR) == messageTime.get(java.util.Calendar.WEEK_OF_YEAR) -> {
+            java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(date)
+        }
+        now.get(java.util.Calendar.YEAR) == messageTime.get(java.util.Calendar.YEAR) -> {
+            java.text.SimpleDateFormat("dd MMM", java.util.Locale.getDefault()).format(date)
+        }
+        else -> {
+            java.text.SimpleDateFormat("dd/MM/yy", java.util.Locale.getDefault()).format(date)
         }
     }
 }
