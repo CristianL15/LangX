@@ -112,14 +112,22 @@ fun ProfileScreen(
                     
                     // Foto de perfil
                     Box {
+                        android.util.Log.d("ProfileScreen", "PhotoURL del usuario: '${user.photoUrl}'")
                         if (user.photoUrl.isNotEmpty()) {
+                            android.util.Log.d("ProfileScreen", "Cargando imagen desde: ${user.photoUrl}")
                             AsyncImage(
                                 model = user.photoUrl,
                                 contentDescription = "Foto de perfil",
                                 modifier = Modifier
                                     .size(120.dp)
                                     .clip(CircleShape),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                onError = { error ->
+                                    android.util.Log.e("ProfileScreen", "Error cargando imagen: ${error.result.throwable.message}")
+                                },
+                                onSuccess = {
+                                    android.util.Log.d("ProfileScreen", "Imagen cargada exitosamente")
+                                }
                             )
                         } else {
                             Box(
