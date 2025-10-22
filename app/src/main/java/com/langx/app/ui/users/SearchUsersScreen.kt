@@ -35,12 +35,21 @@ fun SearchUsersScreen(
     
     val usersState by viewModel.usersState.collectAsState()
     val friendRequestState by viewModel.friendRequestState.collectAsState()
+    val currentUserProfile by viewModel.currentUserProfile.collectAsState()
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     
     var showSnackbar by remember { mutableStateOf(false) }
     var snackbarMessage by remember { mutableStateOf("") }
     
     val snackbarHostState = remember { SnackbarHostState() }
+    
+    // Cargar perfil del usuario actual
+    LaunchedEffect(Unit) {
+        if (currentUserId.isNotEmpty()) {
+            viewModel.loadCurrentUserProfile(currentUserId)
+            viewModel.searchUsers("", currentUserId)
+        }
+    }
     
     // Observar estado de solicitud de amistad
     LaunchedEffect(friendRequestState) {
@@ -57,11 +66,6 @@ fun SearchUsersScreen(
             }
             else -> {}
         }
-    }
-    
-    // Cargar usuarios al inicio
-    LaunchedEffect(Unit) {
-        viewModel.searchUsers("", currentUserId)
     }
     
     Scaffold(
@@ -244,13 +248,14 @@ fun SearchUsersScreen(
                                 UserItem(
                                     user = user,
                                     onSendRequest = {
-                                        val currentUser = FirebaseAuth.getInstance().currentUser
-                                        viewModel.sendFriendRequest(
-                                            senderId = currentUserId,
-                                            senderName = currentUser?.displayName ?: "",
-                                            senderPhotoUrl = currentUser?.photoUrl?.toString() ?: "",
-                                            receiverId = user.uid
-                                        )
+                                        currentUserProfile?.let { profile ->
+                                            viewModel.sendFriendRequest(
+                                                senderId = currentUserId,
+                                                senderName = profile.displayName,
+                                                senderPhotoUrl = profile.photoUrl,
+                                                receiverId = user.uid
+                                            )
+                                        }
                                     }
                                 )
                             }

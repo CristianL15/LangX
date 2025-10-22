@@ -25,6 +25,19 @@ class SearchUsersViewModel @Inject constructor(
     private val _friendRequestState = MutableStateFlow<FriendRequestState>(FriendRequestState.Idle)
     val friendRequestState: StateFlow<FriendRequestState> = _friendRequestState.asStateFlow()
     
+    private val _currentUserProfile = MutableStateFlow<User?>(null)
+    val currentUserProfile: StateFlow<User?> = _currentUserProfile.asStateFlow()
+    
+    fun loadCurrentUserProfile(userId: String) {
+        viewModelScope.launch {
+            userRepository.getUserProfileFlow(userId).collect { result ->
+                if (result is Resource.Success) {
+                    _currentUserProfile.value = result.data
+                }
+            }
+        }
+    }
+    
     fun searchUsers(query: String, currentUserId: String) {
         viewModelScope.launch {
             _usersState.value = UsersState.Loading
