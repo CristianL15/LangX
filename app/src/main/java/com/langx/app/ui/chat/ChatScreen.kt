@@ -1,6 +1,9 @@
 package com.langx.app.ui.chat
 
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,7 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -226,44 +232,129 @@ fun ChatScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MessageItem(
     message: Message,
     isOwnMessage: Boolean
 ) {
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    var showMenu by remember { mutableStateOf(false) }
+    var isSelectionMode by remember { mutableStateOf(false) }
+    
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isOwnMessage) Arrangement.End else Arrangement.Start
     ) {
-        Card(
-            modifier = Modifier.widthIn(max = 280.dp),
-            shape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomStart = if (isOwnMessage) 16.dp else 4.dp,
-                bottomEnd = if (isOwnMessage) 4.dp else 16.dp
-            ),
-            colors = CardDefaults.cardColors(
-                containerColor = if (isOwnMessage) 
-                    MaterialTheme.colorScheme.primaryContainer 
-                else 
-                    MaterialTheme.colorScheme.surfaceVariant
-            )
-        ) {
-            Column(
-                modifier = Modifier.padding(12.dp)
+        Box {
+            Card(
+                modifier = Modifier
+                    .widthIn(max = 280.dp)
+                    .combinedClickable(
+                        onClick = { 
+                            if (isSelectionMode) {
+                                isSelectionMode = false
+                            }
+                        },
+                        onLongClick = { 
+                            if (!isSelectionMode) {
+                                showMenu = true
+                            }
+                        }
+                    ),
+                shape = RoundedCornerShape(
+                    topStart = 16.dp,
+                    topEnd = 16.dp,
+                    bottomStart = if (isOwnMessage) 16.dp else 4.dp,
+                    bottomEnd = if (isOwnMessage) 4.dp else 16.dp
+                ),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isOwnMessage) 
+                        MaterialTheme.colorScheme.primaryContainer 
+                    else 
+                        MaterialTheme.colorScheme.surfaceVariant
+                )
             ) {
-                Text(
-                    text = message.text,
-                    style = MaterialTheme.typography.bodyMedium
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    if (isSelectionMode) {
+                        SelectionContainer {
+                            Text(
+                                text = message.text,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = message.text,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    
+                    Spacer(modifier = Modifier.height(4.dp))
+                    
+                    Text(
+                        text = formatTimestamp(message.timestamp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            
+            DropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { showMenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Traducir") },
+                    onClick = {
+                        // TODO: Implement translation
+                        showMenu = false
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.Translate, contentDescription = null)
+                    }
                 )
                 
-                Spacer(modifier = Modifier.height(4.dp))
+                DropdownMenuItem(
+                    text = { Text("Copiar") },
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(message.text))
+                        showMenu = false
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null)
+                    }
+                )
                 
-                Text(
-                    text = formatTimestamp(message.timestamp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                DropdownMenuItem(
+                    text = { Text("Compartir") },
+                    onClick = {
+                        val sendIntent = android.content.Intent().apply {
+                            action = android.content.Intent.ACTION_SEND
+                            putExtra(android.content.Intent.EXTRA_TEXT, message.text)
+                            type = "text/plain"
+                        }
+                        val shareIntent = android.content.Intent.createChooser(sendIntent, null)
+                        context.startActivity(shareIntent)
+                        showMenu = false
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.Share, contentDescription = null)
+                    }
+                )
+                
+                DropdownMenuItem(
+                    text = { Text("Seleccionar texto") },
+                    onClick = {
+                        isSelectionMode = true
+                        showMenu = false
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.TextFields, contentDescription = null)
+                    }
                 )
             }
         }
