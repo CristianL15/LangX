@@ -19,17 +19,33 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.langx.app.navigation.Screen
+import com.langx.app.ui.auth.AuthState
+import com.langx.app.ui.auth.AuthViewModel
 import com.langx.app.util.Constants
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,
-    viewModel: ProfileViewModel = hiltViewModel()
+    viewModel: ProfileViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val profileState by viewModel.profileState.collectAsState()
+    val authState by authViewModel.authState.collectAsState()
     val scrollState = rememberScrollState()
     var showLogoutDialog by remember { mutableStateOf(false) }
+    
+    // Observar estado de autenticación
+    LaunchedEffect(authState) {
+        when (authState) {
+            is AuthState.Unauthenticated -> {
+                navController.navigate(Screen.Login.route) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+            else -> {}
+        }
+    }
     
     Scaffold(
         topBar = {
@@ -286,10 +302,9 @@ fun ProfileScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.logout()
-                        navController.navigate(Screen.Login.route) {
-                            popUpTo(0) { inclusive = true }
-                        }
+                        showLogoutDialog = false
+                        authViewModel.logout()
+                        // El LaunchedEffect detectará el cambio y navegará automáticamente
                     }
                 ) {
                     Text("Cerrar sesión")
