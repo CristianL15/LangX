@@ -39,6 +39,7 @@ data class OtherUserInfo(
 class ChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
     private val userRepository: UserRepository,
+    private val translationService: com.langx.app.data.service.TranslationService,
     private val auth: FirebaseAuth
 ) : ViewModel() {
     
@@ -119,10 +120,22 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch {
             _chatState.value = ChatState.Loading
             chatRepository.getChatMessagesFlow(chatId).collect { result ->
-                _chatState.value = when (result) {
-                    is Resource.Success -> ChatState.Success(result.data ?: emptyList())
-                    is Resource.Error -> ChatState.Error(result.message ?: "Error al cargar mensajes")
-                    is Resource.Loading -> ChatState.Loading
+                when (result) {
+                    is Resource.Success -> {
+                        val messages = result.data ?: emptyList()
+                        android.util.Log.d("ChatViewModel", "Messages loaded: ${messages.size} messages")
+                        messages.forEach { msg ->
+                            android.util.Log.d("ChatViewModel", "Message ${msg.id}: isTranslated=${msg.isTranslated}, translatedText=${msg.translatedText}")
+                        }
+                        _chatState.value = ChatState.Success(messages)
+                    }
+                    is Resource.Error -> {
+                        android.util.Log.e("ChatViewModel", "Error loading messages: ${result.message}")
+                        _chatState.value = ChatState.Error(result.message ?: "Error al cargar mensajes")
+                    }
+                    is Resource.Loading -> {
+                        _chatState.value = ChatState.Loading
+                    }
                 }
             }
         }
@@ -157,6 +170,65 @@ class ChatViewModel @Inject constructor(
         val userId = auth.currentUser?.uid ?: return
         viewModelScope.launch {
             chatRepository.markMessagesAsRead(chatId, userId)
+        }
+    }
+    
+    fun translateMessage(message: Message) {
+        val userId = auth.currentUser?.uid ?: return
+        val chatId = currentChatId ?: return
+        
+        android.util.Log.d("ChatViewModel", "translateMessage called for message: ${message.id}")
+        
+        viewModelScope.launch {
+            try {
+                // Obtener el idioma nativo del usuario actual
+                android.util.Log.d("ChatViewModel", "Getting user profile for userId: $userId")
+                val userResult = userRepository.getUserProfile(userId)
+                if (userResult !is Resource.Success || userResult.data == null) {
+                    android.util.Log.e("ChatViewModel", "Failed to get user profile")
+                    return@launch
+                }
+                
+                val userNativeLanguage = userResult.data.nativeLanguage.ifEmpty { "es" }
+                android.util.Log.d("ChatViewModel", "User native language: $userNativeLanguage")
+                
+                // Obtener el idioma del remitente
+                android.util.Log.d("ChatViewModel", "Getting sender profile for senderId: ${message.senderId}")
+                val senderResult = userRepository.getUserProfile(message.senderId)
+                if (senderResult !is Resource.Success || senderResult.data == null) {
+                    android.util.Log.e("ChatViewModel", "Failed to get sender profile")
+                    return@launch
+                }
+                
+                val senderLanguage = senderResult.data.nativeLanguage.ifEmpty { "en" }
+                android.util.Log.d("ChatViewModel", "Sender language: $senderLanguage")
+                android.util.Log.d("ChatViewModel", "Translating from $senderLanguage to $userNativeLanguage")
+                
+                // Traducir el mensaje
+                val translationResult = translationService.translateText(
+                    text = message.text,
+                    sourceLanguage = senderLanguage,
+                    targetLanguage = userNativeLanguage
+                )
+                
+                translationResult.onSuccess { translatedText ->
+                    android.util.Log.d("ChatViewModel", "Translation successful: $translatedText")
+                    // Guardar la traducción en Firestore
+                    chatRepository.updateMessageTranslation(
+                        chatId = chatId,
+                        messageId = message.id,
+                        translatedText = translatedText
+                    )
+                    android.util.Log.d("ChatViewModel", "Translation saved to Firestore")
+                }
+                
+                translationResult.onFailure { error ->
+                    // Manejar error de traducción
+                    android.util.Log.e("ChatViewModel", "Translation failed: ${error.message}", error)
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("ChatViewModel", "Error in translateMessage: ${e.message}", e)
+            }
         }
     }
     

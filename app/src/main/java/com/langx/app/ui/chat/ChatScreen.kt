@@ -159,7 +159,8 @@ fun ChatScreen(
                                 items(state.messages) { message ->
                                     MessageItem(
                                         message = message,
-                                        isOwnMessage = message.senderId == currentUserId
+                                        isOwnMessage = message.senderId == currentUserId,
+                                        onTranslateClick = { viewModel.translateMessage(message) }
                                     )
                                 }
                             }
@@ -237,7 +238,8 @@ fun ChatScreen(
 @Composable
 fun MessageItem(
     message: Message,
-    isOwnMessage: Boolean
+    isOwnMessage: Boolean,
+    onTranslateClick: () -> Unit
 ) {
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
@@ -294,6 +296,34 @@ fun MessageItem(
                         )
                     }
                     
+                    // Mostrar traducción si existe
+                    if (!message.translatedText.isNullOrEmpty() && message.translatedText != message.text) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        Divider(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                        )
+                        
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Translate,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = message.translatedText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    
                     Spacer(modifier = Modifier.height(4.dp))
                     
                     Text(
@@ -311,7 +341,7 @@ fun MessageItem(
                 DropdownMenuItem(
                     text = { Text("Traducir") },
                     onClick = {
-                        // TODO: Implement translation
+                        onTranslateClick()
                         showMenu = false
                     },
                     leadingIcon = {

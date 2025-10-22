@@ -19,26 +19,33 @@ class TranslationService @Inject constructor() {
         targetLanguage: String
     ): Result<String> {
         return try {
+            android.util.Log.d("TranslationService", "translateText called: $text from $sourceLanguage to $targetLanguage")
+            
             val sourceLang = mapLanguageCode(sourceLanguage)
             val targetLang = mapLanguageCode(targetLanguage)
             
+            android.util.Log.d("TranslationService", "Mapped languages: $sourceLang to $targetLang")
+            
             if (sourceLang == targetLang) {
+                android.util.Log.d("TranslationService", "Same language, returning original text")
                 return Result.success(text)
             }
             
             val translator = getOrCreateTranslator(sourceLang, targetLang)
             
-            // Descargar modelo si es necesario
-            val conditions = DownloadConditions.Builder()
-                .requireWifi()
-                .build()
+            android.util.Log.d("TranslationService", "Downloading model if needed...")
+            // Descargar modelo si es necesario (no requiere WiFi)
+            val conditions = DownloadConditions.Builder().build()
             
             translator.downloadModelIfNeeded(conditions).await()
             
+            android.util.Log.d("TranslationService", "Model ready, translating...")
             // Traducir
             val translatedText = translator.translate(text).await()
+            android.util.Log.d("TranslationService", "Translation successful: $translatedText")
             Result.success(translatedText)
         } catch (e: Exception) {
+            android.util.Log.e("TranslationService", "Translation error", e)
             Result.failure(e)
         }
     }

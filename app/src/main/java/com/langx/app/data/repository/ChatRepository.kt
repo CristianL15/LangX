@@ -86,24 +86,35 @@ class ChatRepository @Inject constructor(
     }
     
     fun getChatMessagesFlow(chatId: String): Flow<Resource<List<Message>>> = callbackFlow {
+        android.util.Log.d("ChatRepository", "Setting up message listener for chat: $chatId")
+        
         val listener = firestore.collection(Constants.CHATS_COLLECTION)
             .document(chatId)
             .collection(Constants.MESSAGES_COLLECTION)
             .orderBy("timestamp", Query.Direction.ASCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
+                    android.util.Log.e("ChatRepository", "Error in message listener", error)
                     trySend(Resource.Error(error.message ?: "Error"))
                     return@addSnapshotListener
                 }
                 
                 val messages = snapshot?.documents
-                    ?.mapNotNull { it.toObject(Message::class.java) }
+                    ?.mapNotNull { doc ->
+                        val message = doc.toObject(Message::class.java)
+                        android.util.Log.d("ChatRepository", "Message from Firestore: id=${message?.id}, isTranslated=${message?.isTranslated}, translatedText=${message?.translatedText}")
+                        message
+                    }
                     ?: emptyList()
                 
+                android.util.Log.d("ChatRepository", "Sending ${messages.size} messages to flow")
                 trySend(Resource.Success(messages))
             }
         
-        awaitClose { listener.remove() }
+        awaitClose { 
+            android.util.Log.d("ChatRepository", "Closing message listener")
+            listener.remove() 
+        }
     }
     
     suspend fun sendMessage(
@@ -259,6 +270,51 @@ class ChatRepository @Inject constructor(
             Resource.Success(Unit)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error al eliminar chat")
+        }
+    }
+    
+    suspend fun updateMessageTranslation(
+        chatId: String,
+        messageId: String,
+        translatedText: String
+    ): Resource<Unit> {
+        return try {
+            android.util.Log.d("ChatRepository", "Updating message $messageId with translation: $translatedText")
+            
+            val docRef = firestore.collection(Constants.CHATS_COLLECTION)
+                .document(chatId)
+                .collection(Constants.MESSAGES_COLLECTION)
+                .document(messageId)
+            
+            // Primero verificar que el documento existe
+            val doc = docRef.get().await()
+            if (!doc.exists()) {
+                android.util.Log.e("ChatRepository", "Message document does not exist!")
+                return Resource.Error("Mensaje no encontrado")
+            }
+            
+            android.util.Log.d("ChatRepository", "Message exists, updating fields...")
+            
+            // Usar set con merge en lugar de update para asegurar que los campos se actualicen
+            docRef.set(
+                hashMapOf(
+                    "translatedText" to translatedText,
+                    "isTranslated" to true
+                ),
+                com.google.firebase.firestore.SetOptions.merge()
+            ).await()
+            
+            android.util.Log.d("ChatRepository", "Translation updated successfully in Firestore")
+            
+            // Verificar que se actualizó
+            val updatedDoc = docRef.get().await()
+            val message = updatedDoc.toObject(Message::class.java)
+            android.util.Log.d("ChatRepository", "Verified update: isTranslated=${message?.isTranslated}, translatedText=${message?.translatedText}")
+            
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            android.util.Log.e("ChatRepository", "Error updating translation", e)
+            Resource.Error(e.message ?: "Error al guardar traducción")
         }
     }
     
