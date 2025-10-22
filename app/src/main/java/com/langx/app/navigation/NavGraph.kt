@@ -10,6 +10,7 @@ import com.langx.app.ui.auth.login.LoginScreen
 import com.langx.app.ui.auth.register.RegisterScreen
 import com.langx.app.ui.friends.FriendRequestsScreen
 import com.langx.app.ui.main.MainScreen
+import com.langx.app.ui.profile.EditProfileScreen
 import com.langx.app.ui.users.SearchUsersScreen
 
 @Composable
@@ -43,6 +44,11 @@ fun NavGraph(
         // Friend requests
         composable(Screen.FriendRequests.route) {
             FriendRequestsScreen(navController)
+        }
+        
+        // Edit profile
+        composable(Screen.EditProfile.route) {
+            EditProfileScreen(navController)
         }
     }
 }
