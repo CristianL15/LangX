@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.langx.app.ui.auth.login.LoginScreen
 import com.langx.app.ui.auth.register.RegisterScreen
+import com.langx.app.ui.friends.FriendRequestsScreen
 import com.langx.app.ui.main.MainScreen
 import com.langx.app.ui.users.SearchUsersScreen
 
@@ -37,6 +38,11 @@ fun NavGraph(
         // Search users
         composable(Screen.SearchUsers.route) {
             SearchUsersScreen(navController)
+        }
+        
+        // Friend requests
+        composable(Screen.FriendRequests.route) {
+            FriendRequestsScreen(navController)
         }
     }
 }
