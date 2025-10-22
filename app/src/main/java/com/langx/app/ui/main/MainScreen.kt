@@ -1,5 +1,6 @@
 package com.langx.app.ui.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -103,6 +105,9 @@ fun ChatsTab(
     val chatsState by viewModel.chatsState.collectAsState()
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     
+    var chatToDelete by remember { mutableStateOf<String?>(null) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    
     LaunchedEffect(Unit) {
         viewModel.loadChats()
     }
@@ -148,23 +153,57 @@ fun ChatsTab(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-                    items(state.chats) { chat ->
+                    items(state.chats, key = { it.id }) { chat ->
                         val otherUserId = chat.participants.firstOrNull { it != currentUserId } ?: ""
                         val otherUserInfo = chat.participantsInfo[otherUserId]
                         val unreadCount = chat.unreadCount[currentUserId] ?: 0
                         
-                        ChatListItem(
-                            chat = chat,
-                            otherUserName = otherUserInfo?.displayName ?: "Usuario",
-                            otherUserPhoto = otherUserInfo?.photoUrl ?: "",
-                            unreadCount = unreadCount,
-                            isOwnMessage = chat.lastMessageSenderId == currentUserId,
-                            onClick = {
-                                navController.currentBackStackEntry?.savedStateHandle?.set("otherUserName", otherUserInfo?.displayName ?: "")
-                                navController.currentBackStackEntry?.savedStateHandle?.set("otherUserPhoto", otherUserInfo?.photoUrl ?: "")
-                                navController.navigate(Screen.Chat.createRoute(chat.id, otherUserId))
+                        val dismissState = rememberSwipeToDismissBoxState(
+                            confirmValueChange = { dismissValue ->
+                                if (dismissValue == SwipeToDismissBoxValue.EndToStart) {
+                                    chatToDelete = chat.id
+                                    showDeleteDialog = true
+                                    false // No eliminar todavía, esperar confirmación
+                                } else {
+                                    false
+                                }
                             }
                         )
+                        
+                        SwipeToDismissBox(
+                            state = dismissState,
+                            backgroundContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(MaterialTheme.colorScheme.error)
+                                        .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.CenterEnd
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "Eliminar",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(32.dp)
+                                    )
+                                }
+                            },
+                            enableDismissFromStartToEnd = false,
+                            enableDismissFromEndToStart = true
+                        ) {
+                            ChatListItem(
+                                chat = chat,
+                                otherUserName = otherUserInfo?.displayName ?: "Usuario",
+                                otherUserPhoto = otherUserInfo?.photoUrl ?: "",
+                                unreadCount = unreadCount,
+                                isOwnMessage = chat.lastMessageSenderId == currentUserId,
+                                onClick = {
+                                    navController.currentBackStackEntry?.savedStateHandle?.set("otherUserName", otherUserInfo?.displayName ?: "")
+                                    navController.currentBackStackEntry?.savedStateHandle?.set("otherUserPhoto", otherUserInfo?.photoUrl ?: "")
+                                    navController.navigate(Screen.Chat.createRoute(chat.id, otherUserId))
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -189,6 +228,44 @@ fun ChatsTab(
         is ChatsState.Idle -> {
             // Estado inicial
         }
+    }
+    
+    // Diálogo de confirmación para eliminar chat
+    if (showDeleteDialog && chatToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            icon = {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = { Text("Eliminar chat") },
+            text = { Text("¿Estás seguro de que quieres eliminar este chat? Esta acción no se puede deshacer.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        chatToDelete?.let { viewModel.deleteChat(it) }
+                        showDeleteDialog = false
+                        chatToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Eliminar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    showDeleteDialog = false
+                    chatToDelete = null
+                }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
 

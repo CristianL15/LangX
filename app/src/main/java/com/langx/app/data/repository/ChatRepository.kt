@@ -236,6 +236,32 @@ class ChatRepository @Inject constructor(
         }
     }
     
+    suspend fun deleteChat(chatId: String): Resource<Unit> {
+        return try {
+            // Eliminar todos los mensajes del chat
+            val messagesSnapshot = firestore.collection(Constants.CHATS_COLLECTION)
+                .document(chatId)
+                .collection(Constants.MESSAGES_COLLECTION)
+                .get()
+                .await()
+            
+            // Eliminar cada mensaje
+            messagesSnapshot.documents.forEach { doc ->
+                doc.reference.delete().await()
+            }
+            
+            // Eliminar el chat
+            firestore.collection(Constants.CHATS_COLLECTION)
+                .document(chatId)
+                .delete()
+                .await()
+            
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error al eliminar chat")
+        }
+    }
+    
     private suspend fun getUserBasicInfo(userId: String): UserBasicInfo {
         return try {
             val userDoc = firestore.collection(Constants.USERS_COLLECTION)

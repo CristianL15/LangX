@@ -43,4 +43,10 @@ class ChatsViewModel @Inject constructor(
             }
         }
     }
+    
+    fun deleteChat(chatId: String) {
+        viewModelScope.launch {
+            chatRepository.deleteChat(chatId)
+        }
+    }
 }
