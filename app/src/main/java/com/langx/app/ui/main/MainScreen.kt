@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -46,9 +47,14 @@ fun MainScreen(
         topBar = {
             if (selectedTab != 2) { // No mostrar TopBar en perfil (tiene el suyo)
                 TopAppBar(
-                    title = { Text(tabs[selectedTab]) },
+                    title = { 
+                        Text(
+                            text = tabs[selectedTab],
+                            style = MaterialTheme.typography.titleMedium
+                        ) 
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                        containerColor = Color.Black
                     ),
                     actions = {
                         if (selectedTab == 0) {
@@ -63,22 +69,39 @@ fun MainScreen(
                                 Icon(Icons.Default.PersonAdd, "Solicitudes")
                             }
                         }
-                    }
+                    },
+                    modifier = Modifier.height(56.dp)
                 )
             }
         },
         bottomBar = {
-            NavigationBar {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .background(Color.Black),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 tabs.forEachIndexed { index, title ->
-                    NavigationBarItem(
-                        icon = { Icon(icons[index], contentDescription = title) },
-                        label = { Text(title) },
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index }
-                    )
+                    IconButton(
+                        onClick = { selectedTab = index },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            icons[index],
+                            contentDescription = title,
+                            modifier = Modifier.size(30.dp),
+                            tint = if (selectedTab == index) 
+                                Color(0xFFBB86FC) 
+                            else 
+                                Color(0xFF808080)
+                        )
+                    }
                 }
             }
-        }
+        },
+        containerColor = Color.Black
     ) { padding ->
         Box(
             modifier = Modifier
@@ -151,7 +174,13 @@ fun ChatsTab(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 8.dp)
+                    contentPadding = PaddingValues(
+                        start = 0.dp,
+                        top = 16.dp,
+                        end = 0.dp,
+                        bottom = 90.dp
+                    ),
+                    verticalArrangement = Arrangement.Top
                 ) {
                     items(state.chats, key = { it.id }) { chat ->
                         val otherUserId = chat.participants.firstOrNull { it != currentUserId } ?: ""
@@ -442,7 +471,12 @@ fun FriendsTab(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        top = 16.dp,
+                        end = 16.dp,
+                        bottom = 90.dp
+                    ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(state.friends) { friend ->

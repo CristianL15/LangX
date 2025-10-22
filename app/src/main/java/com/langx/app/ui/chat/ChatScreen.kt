@@ -99,16 +99,18 @@ fun ChatScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                    containerColor = androidx.compose.ui.graphics.Color.Black
+                ),
+                modifier = Modifier.height(56.dp)
             )
-        }
+        },
+        containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imePadding() // Añade padding cuando aparece el teclado
+                .padding(top = padding.calculateTopPadding())
+                .imePadding()
         ) {
             // Lista de mensajes
             Box(
@@ -194,43 +196,44 @@ fun ChatScreen(
             }
             
             // Campo de entrada de mensaje
-            Surface(
-                tonalElevation = 3.dp
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(androidx.compose.ui.graphics.Color.Black)
+                    .padding(8.dp),
+                verticalAlignment = Alignment.Bottom
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    OutlinedTextField(
-                        value = messageText,
-                        onValueChange = { messageText = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text("Escribe un mensaje...") },
-                        maxLines = 4,
-                        shape = RoundedCornerShape(24.dp)
+                OutlinedTextField(
+                    value = messageText,
+                    onValueChange = { messageText = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Escribe un mensaje...") },
+                    maxLines = 4,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF2D2D2D),
+                        unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF2D2D2D)
                     )
+                )
                     
-                    Spacer(modifier = Modifier.width(8.dp))
-                    
-                    FilledIconButton(
-                        onClick = {
-                            if (messageText.isNotBlank()) {
-                                viewModel.sendMessage(messageText.trim())
-                            }
-                        },
-                        modifier = Modifier.size(48.dp),
-                        enabled = messageText.isNotBlank() && sendMessageState !is SendMessageState.Loading
-                    ) {
-                        if (sendMessageState is SendMessageState.Loading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Icon(Icons.AutoMirrored.Filled.Send, "Enviar")
+                Spacer(modifier = Modifier.width(8.dp))
+                
+                FilledIconButton(
+                    onClick = {
+                        if (messageText.isNotBlank()) {
+                            viewModel.sendMessage(messageText.trim())
                         }
+                    },
+                    modifier = Modifier.size(48.dp),
+                    enabled = messageText.isNotBlank() && sendMessageState !is SendMessageState.Loading
+                ) {
+                    if (sendMessageState is SendMessageState.Loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Icon(Icons.AutoMirrored.Filled.Send, "Enviar")
                     }
                 }
             }

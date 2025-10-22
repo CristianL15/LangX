@@ -83,7 +83,7 @@ fun EditProfileScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = androidx.compose.ui.graphics.Color.Black
                 ),
                 actions = {
                     TextButton(
@@ -96,14 +96,21 @@ fun EditProfileScreen(
                                 photoUrl = photoUrl
                             )
                         },
-                        enabled = updateState !is UpdateProfileState.Loading
+                        enabled = updateState !is UpdateProfileState.Loading,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                     ) {
-                        Text("Guardar")
+                        Text(
+                            "Guardar",
+                            color = androidx.compose.ui.graphics.Color(0xFF4A90E2),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
-                }
+                },
+                modifier = Modifier.height(56.dp)
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         when (val state = profileState) {
             is ProfileState.Loading -> {

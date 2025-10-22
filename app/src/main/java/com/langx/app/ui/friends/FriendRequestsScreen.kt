@@ -55,11 +55,13 @@ fun FriendRequestsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
+                    containerColor = androidx.compose.ui.graphics.Color.Black
+                ),
+                modifier = Modifier.height(56.dp)
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         when (val state = requestsState) {
             is RequestsState.Loading -> {

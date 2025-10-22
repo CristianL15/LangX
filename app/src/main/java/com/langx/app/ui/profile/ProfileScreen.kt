@@ -52,15 +52,17 @@ fun ProfileScreen(
             TopAppBar(
                 title = { Text("Mi Perfil") },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = androidx.compose.ui.graphics.Color.Black
                 ),
                 actions = {
                     IconButton(onClick = { navController.navigate(Screen.EditProfile.route) }) {
                         Icon(Icons.Default.Edit, "Editar perfil")
                     }
-                }
+                },
+                modifier = Modifier.height(56.dp)
             )
-        }
+        },
+        containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         when (val state = profileState) {
             is ProfileState.Loading -> {
@@ -112,22 +114,14 @@ fun ProfileScreen(
                     
                     // Foto de perfil
                     Box {
-                        android.util.Log.d("ProfileScreen", "PhotoURL del usuario: '${user.photoUrl}'")
                         if (user.photoUrl.isNotEmpty()) {
-                            android.util.Log.d("ProfileScreen", "Cargando imagen desde: ${user.photoUrl}")
                             AsyncImage(
                                 model = user.photoUrl,
                                 contentDescription = "Foto de perfil",
                                 modifier = Modifier
                                     .size(120.dp)
                                     .clip(CircleShape),
-                                contentScale = ContentScale.Crop,
-                                onError = { error ->
-                                    android.util.Log.e("ProfileScreen", "Error cargando imagen: ${error.result.throwable.message}")
-                                },
-                                onSuccess = {
-                                    android.util.Log.d("ProfileScreen", "Imagen cargada exitosamente")
-                                }
+                                contentScale = ContentScale.Crop
                             )
                         } else {
                             Box(
