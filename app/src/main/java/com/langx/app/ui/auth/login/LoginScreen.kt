@@ -45,19 +45,11 @@ fun LoginScreen(
     }
     
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("LangX") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            )
-        }
+        containerColor = androidx.compose.ui.graphics.Color.Black
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
