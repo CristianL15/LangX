@@ -39,7 +39,7 @@ fun ProfileScreen(
     LaunchedEffect(authState) {
         when (authState) {
             is AuthState.Unauthenticated -> {
-                navController.navigate(Screen.Login.route) {
+                navController.navigate(Screen.Splash.route) {
                     popUpTo(0) { inclusive = true }
                 }
             }

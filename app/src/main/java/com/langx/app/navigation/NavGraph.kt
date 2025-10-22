@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.langx.app.ui.auth.login.LoginScreen
 import com.langx.app.ui.auth.register.RegisterScreen
+import com.langx.app.ui.auth.welcome.WelcomeScreen
 import com.langx.app.ui.chat.ChatScreen
 import com.langx.app.ui.friends.FriendRequestsScreen
 import com.langx.app.ui.main.MainScreen
@@ -24,6 +25,10 @@ fun NavGraph(
         startDestination = startDestination
     ) {
         // Auth screens
+        composable(Screen.Splash.route) {
+            WelcomeScreen(navController)
+        }
+        
         composable(Screen.Login.route) {
             LoginScreen(navController)
         }

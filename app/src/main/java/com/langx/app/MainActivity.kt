@@ -46,7 +46,7 @@ fun LangXApp() {
     // Determinar pantalla inicial basado en estado de autenticación
     val startDestination = when (authState) {
         is AuthState.Authenticated -> Screen.Main.route
-        is AuthState.Unauthenticated -> Screen.Login.route
+        is AuthState.Unauthenticated -> Screen.Splash.route
         else -> Screen.Splash.route
     }
     
