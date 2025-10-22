@@ -45,6 +45,7 @@ fun ChatScreen(
 ) {
     val chatState by viewModel.chatState.collectAsState()
     val sendMessageState by viewModel.sendMessageState.collectAsState()
+    val otherUserInfo by viewModel.otherUserInfo.collectAsState()
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     
     var messageText by remember { mutableStateOf("") }
@@ -78,15 +79,15 @@ fun ChatScreen(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(
-                            model = otherUserPhoto.ifEmpty { "https://ui-avatars.com/api/?name=$otherUserName&background=random" },
-                            contentDescription = "Foto de $otherUserName",
+                            model = otherUserInfo.photoUrl.ifEmpty { "https://ui-avatars.com/api/?name=${otherUserInfo.name}&background=random" },
+                            contentDescription = "Foto de ${otherUserInfo.name}",
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape),
                             contentScale = ContentScale.Crop
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(otherUserName)
+                        Text(otherUserInfo.name.ifEmpty { "Cargando..." })
                     }
                 },
                 navigationIcon = {

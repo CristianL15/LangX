@@ -30,6 +30,11 @@ sealed class SendMessageState {
     data class Error(val message: String) : SendMessageState()
 }
 
+data class OtherUserInfo(
+    val name: String = "",
+    val photoUrl: String = ""
+)
+
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
@@ -43,11 +48,27 @@ class ChatViewModel @Inject constructor(
     private val _sendMessageState = MutableStateFlow<SendMessageState>(SendMessageState.Idle)
     val sendMessageState: StateFlow<SendMessageState> = _sendMessageState.asStateFlow()
     
+    private val _otherUserInfo = MutableStateFlow(OtherUserInfo())
+    val otherUserInfo: StateFlow<OtherUserInfo> = _otherUserInfo.asStateFlow()
+    
     private var currentChatId: String? = null
     private var otherUserId: String? = null
     
     fun initializeChat(chatId: String?, otherUserId: String, otherUserName: String, otherUserPhoto: String) {
         this.otherUserId = otherUserId
+        
+        viewModelScope.launch {
+            // Cargar información del otro usuario desde Firestore
+            userRepository.getUserProfileFlow(otherUserId).collect { result ->
+                if (result is Resource.Success && result.data != null) {
+                    val otherUser = result.data
+                    _otherUserInfo.value = OtherUserInfo(
+                        name = otherUser.displayName,
+                        photoUrl = otherUser.photoUrl
+                    )
+                }
+            }
+        }
         
         viewModelScope.launch {
             if (chatId != null && chatId != "new") {
@@ -56,7 +77,7 @@ class ChatViewModel @Inject constructor(
                 loadMessages(chatId)
                 markMessagesAsRead(chatId)
             } else {
-                // Crear nuevo chat - cargar info del otro usuario desde Firestore
+                // Crear nuevo chat
                 val userId = auth.currentUser?.uid ?: return@launch
                 
                 // Obtener información completa del otro usuario desde Firestore
