@@ -54,6 +54,7 @@ class ChatViewModel @Inject constructor(
     
     private var currentChatId: String? = null
     private var otherUserId: String? = null
+    private var pendingOtherUserInfo: UserBasicInfo? = null // Para crear el chat al enviar primer mensaje
     
     fun initializeChat(chatId: String?, otherUserId: String, otherUserName: String, otherUserPhoto: String) {
         this.otherUserId = otherUserId
@@ -78,35 +79,28 @@ class ChatViewModel @Inject constructor(
                 loadMessages(chatId)
                 markMessagesAsRead(chatId)
             } else {
-                // Crear nuevo chat
+                // Nuevo chat - solo cargar información del usuario, no crear el chat aún
                 val userId = auth.currentUser?.uid ?: return@launch
                 
-                // Obtener información completa del otro usuario desde Firestore
+                // Guardar el otherUserId para usarlo cuando se envíe el primer mensaje
+                this@ChatViewModel.otherUserId = otherUserId
+                
+                // Obtener información del otro usuario
                 userRepository.getUserProfileFlow(otherUserId).collect { result ->
                     if (result is Resource.Success && result.data != null) {
                         val otherUser = result.data
-                        val otherUserInfo = UserBasicInfo(
+                        val userBasicInfo = UserBasicInfo(
                             uid = otherUser.uid,
                             displayName = otherUser.displayName,
                             photoUrl = otherUser.photoUrl,
                             isOnline = otherUser.isOnline
                         )
-                        
-                        val chatResult = chatRepository.getOrCreateChat(userId, otherUserId, otherUserInfo)
-                        when (chatResult) {
-                            is Resource.Success -> {
-                                currentChatId = chatResult.data
-                                chatResult.data?.let { 
-                                    loadMessages(it)
-                                    markMessagesAsRead(it)
-                                }
-                            }
-                            is Resource.Error -> {
-                                _chatState.value = ChatState.Error(chatResult.message ?: "Error al crear chat")
-                            }
-                            is Resource.Loading -> {}
-                        }
-                        // Solo necesitamos cargar una vez
+                        pendingOtherUserInfo = userBasicInfo
+                        _otherUserInfo.value = OtherUserInfo(
+                            name = otherUser.displayName,
+                            photoUrl = otherUser.photoUrl
+                        )
+                        _chatState.value = ChatState.Success(emptyList()) // Chat vacío hasta enviar primer mensaje
                         return@collect
                     } else if (result is Resource.Error) {
                         _chatState.value = ChatState.Error(result.message ?: "Error al cargar usuario")
@@ -144,12 +138,35 @@ class ChatViewModel @Inject constructor(
     fun sendMessage(text: String) {
         if (text.isBlank()) return
         
-        val chatId = currentChatId ?: return
         val userId = auth.currentUser?.uid ?: return
         val receiverId = otherUserId ?: return
         
         viewModelScope.launch {
             _sendMessageState.value = SendMessageState.Loading
+            
+            // Si no hay chatId, crear el chat primero
+            var chatId = currentChatId
+            if (chatId == null && pendingOtherUserInfo != null) {
+                val createChatResult = chatRepository.getOrCreateChat(userId, receiverId, pendingOtherUserInfo!!)
+                when (createChatResult) {
+                    is Resource.Success -> {
+                        chatId = createChatResult.data
+                        currentChatId = chatId
+                        // Empezar a escuchar mensajes
+                        chatId?.let { loadMessages(it) }
+                    }
+                    is Resource.Error -> {
+                        _sendMessageState.value = SendMessageState.Error(createChatResult.message ?: "Error al crear chat")
+                        return@launch
+                    }
+                    is Resource.Loading -> {}
+                }
+            }
+            
+            if (chatId == null) {
+                _sendMessageState.value = SendMessageState.Error("No se pudo crear el chat")
+                return@launch
+            }
             
             val result = chatRepository.sendMessage(
                 chatId = chatId,

@@ -65,9 +65,44 @@ class UserRepository @Inject constructor(
                 .document(uid)
                 .update(updates)
                 .await()
+            
+            // Si se actualizó el nombre o la foto, actualizar en todos los chats
+            if (updates.containsKey("displayName") || updates.containsKey("photoUrl")) {
+                updateUserInfoInChats(uid, updates)
+            }
+            
             Resource.Success(Unit)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error al actualizar perfil")
+        }
+    }
+    
+    private suspend fun updateUserInfoInChats(uid: String, updates: Map<String, Any>) {
+        try {
+            // Buscar todos los chats donde participa el usuario
+            val chats = firestore.collection(Constants.CHATS_COLLECTION)
+                .whereArrayContains("participants", uid)
+                .get()
+                .await()
+            
+            // Actualizar la información del usuario en cada chat
+            chats.documents.forEach { chatDoc ->
+                val updateMap = mutableMapOf<String, Any>()
+                
+                if (updates.containsKey("displayName")) {
+                    updateMap["participantsInfo.$uid.displayName"] = updates["displayName"]!!
+                }
+                if (updates.containsKey("photoUrl")) {
+                    updateMap["participantsInfo.$uid.photoUrl"] = updates["photoUrl"]!!
+                }
+                
+                if (updateMap.isNotEmpty()) {
+                    chatDoc.reference.update(updateMap).await()
+                }
+            }
+        } catch (e: Exception) {
+            // Log el error pero no fallar la operación principal
+            android.util.Log.e("UserRepository", "Error updating chats: ${e.message}")
         }
     }
     
@@ -84,6 +119,9 @@ class UserRepository @Inject constructor(
                 .document(uid)
                 .update("photoUrl", downloadUrl.toString())
                 .await()
+            
+            // Actualizar la foto en todos los chats
+            updateUserInfoInChats(uid, mapOf("photoUrl" to downloadUrl.toString()))
             
             Resource.Success(downloadUrl.toString())
         } catch (e: Exception) {
