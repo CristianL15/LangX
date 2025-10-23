@@ -114,9 +114,13 @@ class AuthRepository @Inject constructor(
     
     suspend fun resetPassword(email: String): Resource<Unit> {
         return try {
+            android.util.Log.d("AuthRepository", "Enviando correo de recuperación a: $email")
             auth.sendPasswordResetEmail(email).await()
+            android.util.Log.d("AuthRepository", "Correo de recuperación enviado exitosamente a: $email")
+            android.util.Log.d("AuthRepository", "IMPORTANTE: Revisa la bandeja de SPAM si no llega el correo")
             Resource.Success(Unit)
         } catch (e: Exception) {
+            android.util.Log.e("AuthRepository", "Error al enviar correo: ${e.message}", e)
             Resource.Error(e.message ?: "Error al enviar correo de recuperación")
         }
     }
