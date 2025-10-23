@@ -30,6 +30,10 @@ gradle.properties
 *.log
 .DS_Store
 
+# Firebase
 /app/google-services.json
+
+# VS Code
+.vscode/
 
 
