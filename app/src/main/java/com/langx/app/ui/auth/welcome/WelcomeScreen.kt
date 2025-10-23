@@ -2,7 +2,9 @@ package com.langx.app.ui.auth.welcome
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.*
@@ -20,10 +22,13 @@ import com.langx.app.navigation.Screen
 fun WelcomeScreen(
     navController: NavController
 ) {
+    val scrollState = rememberScrollState()
+    
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .verticalScroll(scrollState),
         contentAlignment = Alignment.Center
     ) {
         Column(
