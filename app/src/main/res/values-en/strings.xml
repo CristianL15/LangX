@@ -1,0 +1,217 @@
+<resources>
+    <string name="app_name">LangX</string>
+
+    <!-- Navigation -->
+    <string name="nav_chats">Chats</string>
+    <string name="nav_friends">Friends</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Welcome Screen -->
+    <string name="welcome_login">Log In</string>
+    <string name="welcome_register">Sign Up</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Welcome to LangX</string>
+    <string name="login_subtitle">Learn languages by chatting</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_button">Log In</string>
+    <string name="login_no_account">Don\'t have an account?</string>
+    <string name="login_create_account">Create account</string>
+    <string name="login_show_password">Show</string>
+    <string name="login_hide_password">Hide</string>
+
+    <!-- Register Screen -->
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle_welcome">Join LangX</string>
+    <string name="register_subtitle">Learn languages by chatting with real people</string>
+    <string name="register_username">Username</string>
+    <string name="register_email">Email</string>
+    <string name="register_password">Password</string>
+    <string name="register_confirm_password">Confirm password</string>
+    <string name="register_native_language">Native language</string>
+    <string name="register_learning_languages">Languages you want to learn</string>
+    <string name="register_button">Create account</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_login">Log In</string>
+    <string name="register_back">Back</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">My Profile</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_native_language">Native language</string>
+    <string name="profile_learning">Learning</string>
+    <string name="profile_bio">Bio</string>
+    <string name="profile_logout">Log Out</string>
+    <string name="profile_logout_confirmation">Are you sure you want to log out?</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_confirm">Yes, log out</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="edit_profile_save">Save</string>
+    <string name="edit_profile_username">Username</string>
+    <string name="edit_profile_bio">Bio</string>
+    <string name="edit_profile_native_language">Native language</string>
+    <string name="edit_profile_learning_languages">Languages you\'re learning</string>
+    <string name="edit_profile_retry">Retry</string>
+
+    <!-- Search Users Screen -->
+    <string name="search_users_title">Search Users</string>
+    <string name="search_users_search">Search by name</string>
+    <string name="search_users_filter">Filter by language</string>
+    <string name="search_users_all_languages">All languages</string>
+    <string name="search_users_send_request">Send request</string>
+    <string name="search_users_pending">Pending</string>
+    <string name="search_users_friends">Friends</string>
+    <string name="search_users_no_results">No users found</string>
+    <string name="search_users_try_search">Search for users to practice languages</string>
+    <string name="search_users_learning">Learning</string>
+    <string name="search_users_speaks">Speaks</string>
+    <string name="search_users_back">Back</string>
+
+    <!-- Friend Requests Screen -->
+    <string name="friend_requests_title">Friend Requests</string>
+    <string name="friend_requests_accept">Accept</string>
+    <string name="friend_requests_reject">Reject</string>
+    <string name="friend_requests_no_requests">No requests</string>
+    <string name="friend_requests_subtitle">Requests will appear here</string>
+    <string name="friend_requests_back">Back</string>
+
+    <!-- Chats Screen -->
+    <string name="chats_title">Chats</string>
+    <string name="chats_search">Search users</string>
+    <string name="chats_no_chats">No chats</string>
+    <string name="chats_start_conversation">Find friends and start chatting</string>
+    <string name="chats_delete">Delete</string>
+    <string name="chats_delete_confirmation">Are you sure you want to delete this chat? This action cannot be undone.</string>
+    <string name="chats_delete_button">Delete</string>
+    <string name="chats_cancel">Cancel</string>
+    <string name="chats_you">You</string>
+
+    <!-- Friends Screen -->
+    <string name="friends_title">Friends</string>
+    <string name="friends_requests">Requests</string>
+    <string name="friends_no_friends">No friends</string>
+    <string name="friends_send_requests">Send friend requests to practice languages</string>
+    <string name="friends_learning">Learning</string>
+    <string name="friends_speaks">Speaks</string>
+
+    <!-- Chat Screen -->
+    <string name="chat_loading">Loading...</string>
+    <string name="chat_type_message">Type a message...</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_back">Back</string>
+    <string name="chat_no_messages">No messages</string>
+    <string name="chat_start_conversation">Send a message to start the conversation</string>
+    <string name="chat_translate">Translate</string>
+    <string name="chat_copy">Copy</string>
+    <string name="chat_copied">Message copied</string>
+    <string name="chat_translation">Translation</string>
+
+    <!-- Common -->
+    <string name="error">Error</string>
+    <string name="loading">Loading...</string>
+    <string name="retry">Retry</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+
+    <!-- Friend Repository Errors -->
+    <string name="friend_request_pending">A request is already pending</string>
+    <string name="friend_request_are_friends">Already friends</string>
+    <string name="friend_request_send_error">Error sending request</string>
+    <string name="friend_request_accept_error">Error accepting request</string>
+    <string name="friend_request_reject_error">Error rejecting request</string>
+    <string name="friend_remove_error">Error removing friend</string>
+    <string name="friendship_not_found">Friendship not found</string>
+    <string name="friends_load_error">Error loading friends</string>
+    
+    <!-- Auth Repository Errors -->
+    <string name="auth_login_error">Login error</string>
+    <string name="auth_register_error">Registration error</string>
+    <string name="auth_google_login_error">Google login error</string>
+    <string name="auth_password_reset_error">Error sending recovery email</string>
+    <string name="auth_password_update_error">Error updating password</string>
+    <string name="auth_logout_error">Logout error</string>
+    
+    <!-- Chat Repository Errors -->
+    <string name="chat_create_error">Error creating chat</string>
+    <string name="chat_send_message_error">Error sending message</string>
+    <string name="chat_send_image_error">Error sending image</string>
+    <string name="chat_mark_read_error">Error marking as read</string>
+    <string name="chat_delete_error">Error deleting chat</string>
+    
+    <!-- User Repository Errors -->
+    <string name="user_not_found">User not found</string>
+    <string name="user_profile_error">Error loading profile</string>
+    <string name="user_update_error">Error updating profile</string>
+    <string name="user_upload_image_error">Error uploading image</string>
+    <string name="user_search_error">Error searching users</string>
+    <string name="user_get_users_error">Error loading users</string>
+    <string name="user_update_token_error">Error updating token</string>
+    
+    <!-- ViewModel Messages -->
+    <string name="friend_request_sent">Request sent</string>
+    <string name="profile_load_error">Error loading profile</string>
+    <string name="profile_update_error">Error updating</string>
+    
+    <!-- Status Messages -->
+    <string name="status_offline">Offline</string>
+    <string name="status_online">Online</string>
+    <string name="profile_name_empty">Name cannot be empty</string>
+    <string name="profile_updated_success">Profile updated successfully</string>
+    <string name="select_languages">Select languages</string>
+    <string name="language_info">Language information</string>
+    <string name="add_learning_language">Add learning language</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="forgot_password">Forgot your password?</string>
+    
+    <!-- Forgot Password Flow -->
+    <string name="forgot_password_title">Recover password</string>
+    <string name="forgot_password_subtitle">Enter your email to receive a recovery link</string>
+    <string name="forgot_password_send_code">Send link</string>
+    <string name="forgot_password_code_sent">Recovery link sent. Check your email.</string>
+    <string name="forgot_password_invalid_email">Invalid email</string>
+    <string name="forgot_password_error">Error sending recovery link</string>
+    
+    <string name="verify_code_title">Verify code</string>
+    <string name="verify_code_subtitle">Enter the 6-digit code sent to</string>
+    <string name="verify_code_placeholder">Code</string>
+    <string name="verify_code_verify">Verify</string>
+    <string name="verify_code_resend">Resend code</string>
+    <string name="verify_code_invalid">Invalid code</string>
+    <string name="verify_code_attempts">Remaining attempts: %d</string>
+    <string name="verify_code_max_attempts">You have exceeded the number of attempts. A new code will be sent.</string>
+    <string name="verify_code_error">Error verifying code</string>
+    
+    <string name="reset_password_title">New password</string>
+    <string name="reset_password_subtitle">Enter your new password</string>
+    <string name="reset_password_new">New password</string>
+    <string name="reset_password_confirm">Confirm password</string>
+    <string name="reset_password_save">Save password</string>
+    <string name="reset_password_success">Password updated successfully</string>
+    <string name="reset_password_mismatch">Passwords do not match</string>
+    <string name="reset_password_short">Password must be at least 6 characters</string>
+    <string name="reset_password_error">Error updating password</string>
+    
+    <!-- Generic Error -->
+    <string name="error_generic">Error</string>
+    <string name="friend_requests_subtitles">Friend requests will appear here</string>
+    <string name="friend_request_wants_to_be_your_friend">Wants to be your friend</string>
+    <string name="accept">Accept</string>
+    <string name="reject">Reject</string>
+
+    <string name="delete_chat_title">Delete chat</string>
+    <string name="delete_chat_message">Are you sure you want to delete this chat? This action cannot be undone.</string>
+    <string name="delete">Delete</string>
+    <string name="name_user">Name</string>
+    <string name="learning_languages_title">Languages I’m learning</string>
+
+    <string name="profile_updated">Profile updated successfully</string>
+    <string name="name_empty_error">The name cannot be empty</string>
+
+    <string name="password_reset_message">You will receive an email with a link to reset your password</string>
+
+
+</resources>
