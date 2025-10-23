@@ -12,10 +12,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.langx.app.R
 import com.langx.app.navigation.Screen
 
 @Composable
@@ -48,7 +50,7 @@ fun WelcomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Language,
-                        contentDescription = "LangX Logo",
+                        contentDescription = stringResource(R.string.app_name),
                         modifier = Modifier.size(70.dp),
                         tint = Color.Black
                     )
@@ -59,7 +61,7 @@ fun WelcomeScreen(
             
             // Texto "LangX"
             Text(
-                text = "LangX",
+                text = stringResource(R.string.app_name),
                 fontSize = 48.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -80,7 +82,7 @@ fun WelcomeScreen(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = "Iniciar sesión",
+                    text = stringResource(R.string.welcome_login),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -101,7 +103,7 @@ fun WelcomeScreen(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = "Registrarse",
+                    text = stringResource(R.string.welcome_register),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )

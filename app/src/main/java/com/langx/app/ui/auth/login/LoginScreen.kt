@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -18,6 +19,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.langx.app.R
 import com.langx.app.navigation.Screen
 import com.langx.app.ui.auth.AuthState
 import com.langx.app.ui.auth.AuthViewModel
@@ -70,12 +72,12 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = "Bienvenido a LangX",
+                text = stringResource(R.string.login_title),
                 style = MaterialTheme.typography.headlineMedium
             )
             
             Text(
-                text = "Aprende idiomas conversando",
+                text = stringResource(R.string.login_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -86,7 +88,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Correo electrónico") },
+                label = { Text(stringResource(R.string.login_email)) },
                 leadingIcon = {
                     Icon(Icons.Default.Email, contentDescription = null)
                 },
@@ -104,7 +106,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(R.string.login_password)) },
                 leadingIcon = {
                     Icon(Icons.Default.Lock, contentDescription = null)
                 },
@@ -112,7 +114,7 @@ fun LoginScreen(
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                            contentDescription = if (passwordVisible) stringResource(R.string.login_hide_password) else stringResource(R.string.login_show_password)
                         )
                     }
                 },
@@ -139,7 +141,7 @@ fun LoginScreen(
                 onClick = { navController.navigate(Screen.ForgotPassword.route) },
                 modifier = Modifier.align(Alignment.End)
             ) {
-                Text("¿Olvidaste tu contraseña?")
+                Text(stringResource(R.string.forgot_password))
             }
             
             Spacer(modifier = Modifier.height(24.dp))
@@ -162,7 +164,7 @@ fun LoginScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Iniciar sesión")
+                    Text(stringResource(R.string.login_button))
                 }
             }
             
@@ -197,16 +199,16 @@ fun LoginScreen(
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Continuar con Google")
+                Text(stringResource(R.string.continue_with_google))
             }
             
             Spacer(modifier = Modifier.height(24.dp))
             
             // Register
             Row {
-                Text("¿No tienes cuenta? ")
+                Text(stringResource(R.string.login_no_account) + " ")
                 TextButton(onClick = { navController.navigate(Screen.Register.route) }) {
-                    Text("Regístrate")
+                    Text(stringResource(R.string.login_create_account))
                 }
             }
             

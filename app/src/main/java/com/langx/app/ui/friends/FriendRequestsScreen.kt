@@ -14,10 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import com.langx.app.R
 import com.langx.app.data.model.FriendRequest
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,10 +50,10 @@ fun FriendRequestsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Solicitudes de Amistad") },
+                title = { Text(stringResource(R.string.friend_requests_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.friend_requests_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -112,13 +114,13 @@ fun FriendRequestsScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                "No hay solicitudes pendientes",
+                                stringResource(R.string.friend_requests_no_requests),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "Las solicitudes de amistad aparecerán aquí",
+                                stringResource(R.string.friend_requests_subtitles),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -197,7 +199,7 @@ fun FriendRequestItem(
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Quiere ser tu amigo",
+                    text = stringResource(R.string.friend_request_wants_to_be_your_friend),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -212,14 +214,14 @@ fun FriendRequestItem(
                     onClick = onAccept,
                     modifier = Modifier.width(100.dp)
                 ) {
-                    Text("Aceptar")
+                    Text(stringResource(R.string.accept))
                 }
                 
                 OutlinedButton(
                     onClick = onReject,
                     modifier = Modifier.width(100.dp)
                 ) {
-                    Text("Rechazar")
+                    Text(stringResource(R.string.reject))
                 }
             }
         }

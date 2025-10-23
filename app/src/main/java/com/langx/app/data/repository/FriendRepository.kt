@@ -14,10 +14,13 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.langx.app.R
+import com.langx.app.util.ResourceProvider
 
 @Singleton
 class FriendRepository @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val resourceProvider: ResourceProvider
 ) {
     
     suspend fun sendFriendRequest(
@@ -36,7 +39,7 @@ class FriendRepository @Inject constructor(
                 .await()
             
             if (!existingRequest.isEmpty) {
-                return Resource.Error("Ya existe una solicitud pendiente")
+                return Resource.Error(resourceProvider.getString(R.string.friend_request_pending))
             }
             
             // Verificar si ya son amigos
@@ -50,7 +53,7 @@ class FriendRepository @Inject constructor(
                 .any { it.users.contains(receiverId) }
             
             if (areFriends) {
-                return Resource.Error("Ya son amigos")
+                return Resource.Error(resourceProvider.getString(R.string.friend_request_are_friends))
             }
             
             val request = FriendRequest(
@@ -69,7 +72,7 @@ class FriendRepository @Inject constructor(
             
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "Error al enviar solicitud")
+            Resource.Error(e.message ?: resourceProvider.getString(R.string.friend_request_send_error))
         }
     }
     
@@ -115,7 +118,7 @@ class FriendRepository @Inject constructor(
             
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "Error al aceptar solicitud")
+            Resource.Error(e.message ?: resourceProvider.getString(R.string.friend_request_accept_error))
         }
     }
     
@@ -128,7 +131,7 @@ class FriendRepository @Inject constructor(
             
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "Error al rechazar solicitud")
+            Resource.Error(e.message ?: resourceProvider.getString(R.string.friend_request_reject_error))
         }
     }
     
@@ -165,7 +168,7 @@ class FriendRepository @Inject constructor(
                         trySend(Resource.Success(friends))
                     }
                     .addOnFailureListener { e ->
-                        trySend(Resource.Error(e.message ?: "Error al obtener amigos"))
+                        trySend(Resource.Error(e.message ?: resourceProvider.getString(R.string.friends_load_error)))
                     }
             }
         
@@ -190,10 +193,10 @@ class FriendRepository @Inject constructor(
                     .await()
                 Resource.Success(Unit)
             } else {
-                Resource.Error("Amistad no encontrada")
+                Resource.Error(resourceProvider.getString(R.string.friendship_not_found))
             }
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "Error al eliminar amigo")
+            Resource.Error(e.message ?: resourceProvider.getString(R.string.friend_remove_error))
         }
     }
     

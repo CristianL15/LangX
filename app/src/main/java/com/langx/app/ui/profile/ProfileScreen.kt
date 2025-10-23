@@ -14,14 +14,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import com.langx.app.R
 import com.langx.app.navigation.Screen
 import com.langx.app.ui.auth.AuthState
 import com.langx.app.ui.auth.AuthViewModel
 import com.langx.app.util.Constants
+import com.langx.app.util.Resource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,13 +53,13 @@ fun ProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mi Perfil") },
+                title = { stringResource(R.string.profile_title) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = androidx.compose.ui.graphics.Color.Black
                 ),
                 actions = {
                     IconButton(onClick = { navController.navigate(Screen.EditProfile.route) }) {
-                        Icon(Icons.Default.Edit, "Editar perfil")
+                        Icon(Icons.Default.Edit, stringResource(R.string.profile_edit))
                     }
                 },
                 modifier = Modifier.height(56.dp)
@@ -174,7 +177,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (user.isOnline) "En línea" else "Desconectado",
+                            text = if (user.isOnline) stringResource(R.string.status_online) else stringResource(R.string.status_offline),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -191,7 +194,7 @@ fun ProfileScreen(
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
-                                    text = "Biografía",
+                                    text = stringResource(R.string.profile_bio),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -223,7 +226,7 @@ fun ProfileScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Column {
                                 Text(
-                                    text = "Idioma nativo",
+                                    text = stringResource(R.string.profile_native_language),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -252,7 +255,7 @@ fun ProfileScreen(
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text(
-                                    text = "Aprendiendo",
+                                    text = stringResource(R.string.profile_learning),
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }
@@ -286,7 +289,7 @@ fun ProfileScreen(
                     ) {
                         Icon(Icons.Default.Logout, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Cerrar Sesión")
+                        Text(stringResource(R.string.profile_logout))
                     }
                     
                     Spacer(modifier = Modifier.height(32.dp))
@@ -299,8 +302,8 @@ fun ProfileScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Cerrar sesión") },
-            text = { Text("¿Estás seguro de que quieres cerrar sesión?") },
+            title = { Text(stringResource(R.string.profile_logout)) },
+            text = { Text(stringResource(R.string.profile_logout_confirmation)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -309,12 +312,12 @@ fun ProfileScreen(
                         // El LaunchedEffect detectará el cambio y navegará automáticamente
                     }
                 ) {
-                    Text("Cerrar sesión")
+                    Text(stringResource(R.string.profile_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.profile_cancel))
                 }
             }
         )

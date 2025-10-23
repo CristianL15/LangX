@@ -6,6 +6,8 @@ import com.langx.app.data.repository.AuthRepository
 import com.langx.app.data.repository.UserRepository
 import com.langx.app.data.model.User
 import com.langx.app.util.Resource
+import com.langx.app.util.ResourceProvider
+import com.langx.app.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +19,8 @@ import android.net.Uri
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val resourceProvider: ResourceProvider
 ) : ViewModel() {
     
     private val _profileState = MutableStateFlow<ProfileState>(ProfileState.Loading)
@@ -43,7 +46,7 @@ class ProfileViewModel @Inject constructor(
                         _profileState.value = ProfileState.Success(result.data!!)
                     }
                     is Resource.Error -> {
-                        _profileState.value = ProfileState.Error(result.message ?: "Error al cargar perfil")
+                        _profileState.value = ProfileState.Error(result.message ?: resourceProvider.getString(R.string.profile_load_error))
                     }
                     is Resource.Loading -> {
                         _profileState.value = ProfileState.Loading
@@ -64,7 +67,7 @@ class ProfileViewModel @Inject constructor(
                     loadUserProfile()
                 }
                 is Resource.Error -> {
-                    _profileState.value = ProfileState.Error(result.message ?: "Error al actualizar")
+                    _profileState.value = ProfileState.Error(result.message ?: resourceProvider.getString(R.string.profile_update_error))
                 }
                 is Resource.Loading -> {}
             }
@@ -82,7 +85,7 @@ class ProfileViewModel @Inject constructor(
                     loadUserProfile()
                 }
                 is Resource.Error -> {
-                    _profileState.value = ProfileState.Error(result.message ?: "Error al subir imagen")
+                    _profileState.value = ProfileState.Error(result.message ?: resourceProvider.getString(R.string.user_upload_image_error))
                 }
                 is Resource.Loading -> {}
             }

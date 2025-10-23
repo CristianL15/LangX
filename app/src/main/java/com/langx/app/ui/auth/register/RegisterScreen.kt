@@ -10,11 +10,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.langx.app.R
 import com.langx.app.navigation.Screen
 import com.langx.app.ui.auth.AuthState
 import com.langx.app.ui.auth.AuthViewModel
@@ -64,10 +66,10 @@ fun RegisterScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Crear Cuenta") },
+                title = { Text(stringResource(R.string.register_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, "Volver")
+                        Icon(Icons.Default.ArrowBack, stringResource(R.string.register_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -97,12 +99,12 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = "Únete a LangX",
+                text = stringResource(R.string.register_subtitle_welcome),
                 style = MaterialTheme.typography.headlineMedium
             )
             
             Text(
-                text = "Aprende idiomas conversando con personas reales",
+                text = stringResource(R.string.register_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -113,7 +115,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it },
-                label = { Text("Nombre de usuario") },
+                label = { Text(stringResource(R.string.register_username)) },
                 leadingIcon = {
                     Icon(Icons.Default.Person, contentDescription = null)
                 },
@@ -127,7 +129,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Correo electrónico") },
+                label = { Text(stringResource(R.string.register_email)) },
                 leadingIcon = {
                     Icon(Icons.Default.Email, contentDescription = null)
                 },
@@ -141,7 +143,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(R.string.register_password)) },
                 leadingIcon = {
                     Icon(Icons.Default.Lock, contentDescription = null)
                 },
@@ -149,7 +151,7 @@ fun RegisterScreen(
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            contentDescription = if (passwordVisible) "Ocultar" else "Mostrar"
+                            contentDescription = if (passwordVisible) stringResource(R.string.login_hide_password) else stringResource(R.string.login_show_password)
                         )
                     }
                 },
@@ -164,7 +166,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                label = { Text("Confirmar contraseña") },
+                label = { Text(stringResource(R.string.register_confirm_password)) },
                 leadingIcon = {
                     Icon(Icons.Default.Lock, contentDescription = null)
                 },
@@ -172,7 +174,7 @@ fun RegisterScreen(
                     IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                         Icon(
                             imageVector = if (confirmPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                            contentDescription = if (confirmPasswordVisible) "Ocultar" else "Mostrar"
+                            contentDescription = if (confirmPasswordVisible) stringResource(R.string.login_hide_password) else stringResource(R.string.login_show_password)
                         )
                     }
                 },
@@ -189,7 +191,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(16.dp))
             
             Text(
-                text = "Información de idiomas",
+                text = stringResource(R.string.language_info),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Start)
             )
@@ -202,10 +204,10 @@ fun RegisterScreen(
                 onExpandedChange = { showNativeLanguageMenu = it }
             ) {
                 OutlinedTextField(
-                    value = Constants.SUPPORTED_LANGUAGES[selectedNativeLanguage] ?: "Selecciona tu idioma nativo",
+                    value = Constants.SUPPORTED_LANGUAGES[selectedNativeLanguage] ?: stringResource(R.string.register_native_language),
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Idioma nativo") },
+                    label = { Text(stringResource(R.string.register_native_language)) },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = showNativeLanguageMenu)
                     },
@@ -235,7 +237,7 @@ fun RegisterScreen(
             
             // Idiomas que quiere aprender
             Text(
-                text = "Idiomas que quiero aprender:",
+                text = stringResource(R.string.register_learning_languages) + ":",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.align(Alignment.Start)
             )
@@ -275,7 +277,7 @@ fun RegisterScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Agregar idioma de aprendizaje")
+                Text(stringResource(R.string.add_learning_language))
             }
             
             // Menú de selección de idiomas de aprendizaje
@@ -338,10 +340,10 @@ fun RegisterScreen(
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Creando cuenta...")
+                        Text(stringResource(R.string.loading))
                     }
                 } else {
-                    Text("Crear Cuenta")
+                    Text(stringResource(R.string.register_button))
                 }
             }
             
@@ -349,9 +351,9 @@ fun RegisterScreen(
             
             // Link de login
             Row {
-                Text("¿Ya tienes cuenta? ")
+                Text(stringResource(R.string.register_have_account) + " ")
                 TextButton(onClick = { navController.popBackStack() }) {
-                    Text("Inicia sesión")
+                    Text(stringResource(R.string.register_login))
                 }
             }
             

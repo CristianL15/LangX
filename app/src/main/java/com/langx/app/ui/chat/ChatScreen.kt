@@ -23,12 +23,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
+import com.langx.app.R
 import com.langx.app.data.model.Message
 import java.text.SimpleDateFormat
 import java.util.*
@@ -90,12 +92,12 @@ fun ChatScreen(
                             contentScale = ContentScale.Crop
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(otherUserInfo.name.ifEmpty { "Cargando..." })
+                        Text(otherUserInfo.name.ifEmpty { stringResource(R.string.chat_loading) })
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.chat_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -142,13 +144,13 @@ fun ChatScreen(
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
-                                        "No hay mensajes",
+                                        stringResource(R.string.chat_no_messages),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        "Envía un mensaje para empezar la conversación",
+                                        stringResource(R.string.chat_start_conversation),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -207,7 +209,7 @@ fun ChatScreen(
                     value = messageText,
                     onValueChange = { messageText = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Escribe un mensaje...") },
+                    placeholder = { Text(stringResource(R.string.chat_type_message)) },
                     maxLines = 4,
                     shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -233,7 +235,7 @@ fun ChatScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Icon(Icons.AutoMirrored.Filled.Send, "Enviar")
+                        Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.chat_send))
                     }
                 }
             }

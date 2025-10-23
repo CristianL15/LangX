@@ -16,12 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
+import com.langx.app.R
 import com.langx.app.data.model.User
 import com.langx.app.navigation.Screen
 import com.langx.app.ui.chats.ChatsState
@@ -36,7 +38,11 @@ fun MainScreen(
     navController: NavController
 ) {
     var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Chats", "Amigos", "Perfil")
+    val tabs = listOf(
+        stringResource(R.string.nav_chats),
+        stringResource(R.string.nav_friends),
+        stringResource(R.string.nav_profile)
+    )
     val icons = listOf(
         Icons.Default.Chat,
         Icons.Default.People,
@@ -60,13 +66,13 @@ fun MainScreen(
                         if (selectedTab == 0) {
                             // Botón de búsqueda de usuarios en la pestaña de chats
                             IconButton(onClick = { navController.navigate(Screen.SearchUsers.route) }) {
-                                Icon(Icons.Default.Search, "Buscar usuarios")
+                                Icon(Icons.Default.Search, stringResource(R.string.chats_search))
                             }
                         }
                         if (selectedTab == 1) {
                             // Botón de solicitudes de amistad
                             IconButton(onClick = { navController.navigate(Screen.FriendRequests.route) }) {
-                                Icon(Icons.Default.PersonAdd, "Solicitudes")
+                                Icon(Icons.Default.PersonAdd, stringResource(R.string.friends_requests))
                             }
                         }
                     },
@@ -159,13 +165,13 @@ fun ChatsTab(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            "No hay chats",
+                            stringResource(R.string.chats_no_chats),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Busca amigos y comienza a conversar",
+                            stringResource(R.string.chats_start_conversation),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -277,8 +283,8 @@ fun ChatsTab(
                     tint = MaterialTheme.colorScheme.error
                 )
             },
-            title = { Text("Eliminar chat") },
-            text = { Text("¿Estás seguro de que quieres eliminar este chat? Esta acción no se puede deshacer.") },
+            title = { Text(stringResource(R.string.delete_chat_title)) },
+            text = { Text(stringResource(R.string.delete_chat_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -290,7 +296,7 @@ fun ChatsTab(
                         contentColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Eliminar")
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
@@ -298,7 +304,7 @@ fun ChatsTab(
                     showDeleteDialog = false
                     chatToDelete = null
                 }) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -369,7 +375,11 @@ fun ChatListItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isOwnMessage) "Tú: ${chat.lastMessage}" else chat.lastMessage,
+                        text = if (isOwnMessage) {
+                            stringResource(R.string.chats_you, chat.lastMessage)
+                        } else {
+                            chat.lastMessage
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (unreadCount > 0 && !isOwnMessage) 
                             MaterialTheme.colorScheme.onSurface 
@@ -456,13 +466,13 @@ fun FriendsTab(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            "No hay amigos",
+                            stringResource(R.string.friends_no_friends),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Envía solicitudes de amistad para practicar idiomas",
+                            stringResource(R.string.friends_send_requests),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -559,7 +569,7 @@ fun FriendItem(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Aprende: ${friend.learningLanguages.firstOrNull() ?: "N/A"}",
+                        text = "${stringResource(R.string.search_users_learning)} ${friend.learningLanguages.firstOrNull() ?: "N/A"}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -569,7 +579,7 @@ fun FriendItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Habla: ${friend.nativeLanguage}",
+                        text = "${stringResource(R.string.search_users_speaks)} ${friend.nativeLanguage}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary
                     )

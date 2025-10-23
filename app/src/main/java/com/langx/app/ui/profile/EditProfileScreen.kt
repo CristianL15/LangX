@@ -15,10 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import com.langx.app.R
 import com.langx.app.util.Constants
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,11 +61,14 @@ fun EditProfileScreen(
         }
     }
     
+    // Capturar el string fuera del LaunchedEffect
+    val profileUpdatedMessage = stringResource(R.string.profile_updated_success)
+    
     // Observar estado de actualización
     LaunchedEffect(updateState) {
         when (updateState) {
             is UpdateProfileState.Success -> {
-                snackbarHostState.showSnackbar("Perfil actualizado correctamente")
+                snackbarHostState.showSnackbar(profileUpdatedMessage)
                 navController.popBackStack()
             }
             is UpdateProfileState.Error -> {
@@ -76,10 +81,10 @@ fun EditProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Editar Perfil") },
+                title = { Text(stringResource(R.string.edit_profile_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.register_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -100,7 +105,7 @@ fun EditProfileScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                     ) {
                         Text(
-                            "Guardar",
+                            stringResource(R.string.edit_profile_save),
                             color = androidx.compose.ui.graphics.Color(0xFF4A90E2),
                             style = MaterialTheme.typography.labelLarge
                         )
@@ -213,7 +218,7 @@ fun EditProfileScreen(
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = { displayName = it },
-                        label = { Text("Nombre") },
+                        label = { Text(stringResource(R.string.name_user)) },
                         leadingIcon = {
                             Icon(Icons.Default.Person, contentDescription = null)
                         },
@@ -227,7 +232,7 @@ fun EditProfileScreen(
                     OutlinedTextField(
                         value = bio,
                         onValueChange = { bio = it },
-                        label = { Text("Biografía") },
+                        label = { Text(stringResource(R.string.edit_profile_bio)) },
                         leadingIcon = {
                             Icon(Icons.Default.Info, contentDescription = null)
                         },
@@ -247,7 +252,7 @@ fun EditProfileScreen(
                             value = Constants.SUPPORTED_LANGUAGES[nativeLanguage] ?: nativeLanguage,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Idioma nativo") },
+                            label = { Text(stringResource(R.string.edit_profile_native_language)) },
                             leadingIcon = {
                                 Icon(Icons.Default.Language, contentDescription = null)
                             },
@@ -293,14 +298,14 @@ fun EditProfileScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Idiomas que estoy aprendiendo",
+                                    text = stringResource(R.string.learning_languages_title),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 if (learningLanguages.isEmpty()) {
                                     Text(
-                                        text = "Selecciona idiomas",
+                                        text = stringResource(R.string.select_languages),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.outline
                                     )
@@ -343,7 +348,7 @@ fun EditProfileScreen(
         
         AlertDialog(
             onDismissRequest = { showLearningLanguagesDialog = false },
-            title = { Text("Idiomas que estoy aprendiendo") },
+            title = { Text(stringResource(R.string.learning_languages_title)) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState())
@@ -385,12 +390,12 @@ fun EditProfileScreen(
                         showLearningLanguagesDialog = false
                     }
                 ) {
-                    Text("Aceptar")
+                    Text(stringResource(R.string.accept))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLearningLanguagesDialog = false }) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )

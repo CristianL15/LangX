@@ -6,6 +6,8 @@ import com.langx.app.data.model.User
 import com.langx.app.data.repository.FriendRepository
 import com.langx.app.data.repository.UserRepository
 import com.langx.app.util.Resource
+import com.langx.app.util.ResourceProvider
+import com.langx.app.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchUsersViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val friendRepository: FriendRepository
+    private val friendRepository: FriendRepository,
+    private val resourceProvider: ResourceProvider
 ) : ViewModel() {
     
     private val _usersState = MutableStateFlow<UsersState>(UsersState.Idle)
@@ -50,7 +53,7 @@ class SearchUsersViewModel @Inject constructor(
             
             _usersState.value = when (result) {
                 is Resource.Success -> UsersState.Success(result.data ?: emptyList())
-                is Resource.Error -> UsersState.Error(result.message ?: "Error al buscar usuarios")
+                is Resource.Error -> UsersState.Error(result.message ?: resourceProvider.getString(R.string.user_search_error))
                 is Resource.Loading -> UsersState.Loading
             }
         }
@@ -64,7 +67,7 @@ class SearchUsersViewModel @Inject constructor(
             
             _usersState.value = when (result) {
                 is Resource.Success -> UsersState.Success(result.data ?: emptyList())
-                is Resource.Error -> UsersState.Error(result.message ?: "Error al buscar usuarios")
+                is Resource.Error -> UsersState.Error(result.message ?: resourceProvider.getString(R.string.user_search_error))
                 is Resource.Loading -> UsersState.Loading
             }
         }
@@ -83,10 +86,10 @@ class SearchUsersViewModel @Inject constructor(
                 senderId, senderName, senderPhotoUrl, receiverId
             )) {
                 is Resource.Success -> {
-                    _friendRequestState.value = FriendRequestState.Success("Solicitud enviada")
+                    _friendRequestState.value = FriendRequestState.Success(resourceProvider.getString(R.string.friend_request_sent))
                 }
                 is Resource.Error -> {
-                    _friendRequestState.value = FriendRequestState.Error(result.message ?: "Error")
+                    _friendRequestState.value = FriendRequestState.Error(result.message ?: resourceProvider.getString(R.string.error_generic))
                 }
                 is Resource.Loading -> {}
             }

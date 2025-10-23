@@ -15,11 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.google.firebase.auth.FirebaseAuth
+import com.langx.app.R
 import com.langx.app.data.model.User
 import com.langx.app.util.Constants
 
@@ -71,10 +73,10 @@ fun SearchUsersScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Buscar Usuarios") },
+                title = { Text(stringResource(R.string.search_users_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, "Volver")
+                        Icon(Icons.Default.ArrowBack, stringResource(R.string.search_users_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -104,7 +106,7 @@ fun SearchUsersScreen(
                         searchQuery = it
                         viewModel.searchUsers(it, currentUserId)
                     },
-                    label = { Text("Buscar por nombre") },
+                    label = { Text(stringResource(R.string.search_users_search)) },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = null)
                     },
@@ -142,7 +144,7 @@ fun SearchUsersScreen(
                     onDismissRequest = { showLanguageMenu = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Todos los idiomas") },
+                        text = { Text(stringResource(R.string.search_users_all_languages)) },
                         onClick = {
                             selectedLanguageFilter = null
                             showLanguageMenu = false
@@ -236,7 +238,7 @@ fun SearchUsersScreen(
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    "No se encontraron usuarios",
+                                    stringResource(R.string.search_users_no_results),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                             }
@@ -370,7 +372,7 @@ fun UserItem(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (user.isOnline) "En línea" else "Desconectado",
+                        text = if (user.isOnline) stringResource(R.string.status_online) else stringResource(R.string.status_offline),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

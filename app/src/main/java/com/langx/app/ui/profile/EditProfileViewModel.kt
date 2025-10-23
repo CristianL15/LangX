@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.langx.app.data.repository.UserRepository
 import com.langx.app.util.Resource
+import com.langx.app.util.ResourceProvider
+import com.langx.app.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +24,8 @@ sealed class UpdateProfileState {
 @HiltViewModel
 class EditProfileViewModel @Inject constructor(
     private val userRepository: UserRepository,
-    private val auth: FirebaseAuth
+    private val auth: FirebaseAuth,
+    private val resourceProvider: ResourceProvider
 ) : ViewModel() {
     
     private val _profileState = MutableStateFlow<ProfileState>(ProfileState.Loading)
@@ -75,7 +78,7 @@ class EditProfileViewModel @Inject constructor(
             }
             
             if (displayName.isBlank()) {
-                _updateState.value = UpdateProfileState.Error("El nombre no puede estar vacío")
+                _updateState.value = UpdateProfileState.Error(resourceProvider.getString(R.string.profile_name_empty))
                 return@launch
             }
             
