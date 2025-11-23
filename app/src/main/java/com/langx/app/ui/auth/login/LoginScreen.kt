@@ -70,7 +70,10 @@ fun LoginScreen(
             .build()
         
         val googleSignInClient = GoogleSignIn.getClient(context, gso)
-        googleSignInLauncher.launch(googleSignInClient.signInIntent)
+        // Cerrar sesión primero para forzar el selector de cuentas
+        googleSignInClient.signOut().addOnCompleteListener {
+            googleSignInLauncher.launch(googleSignInClient.signInIntent)
+        }
     }
     
     // Observar estado de autenticación
