@@ -18,6 +18,11 @@ local.properties
 .gradle/
 build/
 
+# Release files
+app/release/
+*.apk
+*.aab
+
 # Local configuration
 local.properties
 gradle.properties
