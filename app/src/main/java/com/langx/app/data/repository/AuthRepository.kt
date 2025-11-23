@@ -28,7 +28,12 @@ class AuthRepository @Inject constructor(
     suspend fun login(email: String, password: String): Resource<FirebaseUser> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
-            Resource.Success(result.user!!)
+            val user = result.user!!
+            
+            // Marcar usuario como online
+            updateUserOnlineStatus(user.uid, true)
+            
+            Resource.Success(user)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error al iniciar sesión")
         }
@@ -101,10 +106,10 @@ class AuthRepository @Inject constructor(
                     .document(user.uid)
                     .set(userProfile)
                     .await()
-            } else {
-                // Actualizar estado a online
-                updateUserOnlineStatus(user.uid, true)
             }
+            
+            // Siempre marcar como online al hacer login
+            updateUserOnlineStatus(user.uid, true)
             
             Resource.Success(user)
         } catch (e: Exception) {
@@ -146,12 +151,19 @@ class AuthRepository @Inject constructor(
     
     suspend fun updateUserOnlineStatus(uid: String, isOnline: Boolean) {
         try {
+            val updates = hashMapOf<String, Any>(
+                "isOnline" to isOnline,
+                "lastSeen" to com.google.firebase.Timestamp.now()
+            )
+            
             firestore.collection(Constants.USERS_COLLECTION)
                 .document(uid)
-                .update("isOnline", isOnline)
+                .update(updates)
                 .await()
+                
+            android.util.Log.d("AuthRepository", "User $uid status updated to: ${if (isOnline) "online" else "offline"}")
         } catch (e: Exception) {
-            // Manejar error silenciosamente
+            android.util.Log.e("AuthRepository", "Error updating status: ${e.message}")
         }
     }
 }

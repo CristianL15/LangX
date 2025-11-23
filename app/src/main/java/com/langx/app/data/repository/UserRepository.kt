@@ -40,23 +40,39 @@ class UserRepository @Inject constructor(
     }
     
     fun getUserProfileFlow(uid: String): Flow<Resource<User>> = callbackFlow {
+        android.util.Log.d("UserRepository", "Setting up snapshot listener for user: $uid")
+        
         val listener = firestore.collection(Constants.USERS_COLLECTION)
             .document(uid)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
+                    android.util.Log.e("UserRepository", "Error in snapshot listener: ${error.message}")
                     trySend(Resource.Error(error.message ?: "Error"))
                     return@addSnapshotListener
                 }
                 
-                val user = snapshot?.toObject(User::class.java)
+                var user = snapshot?.toObject(User::class.java)
                 if (user != null) {
+                    // Calcular online basándose en lastSeen
+                    val now = System.currentTimeMillis()
+                    val lastSeenMillis = user.lastSeen?.time ?: 0
+                    val timeSinceLastSeen = now - lastSeenMillis
+                    val isActuallyOnline = timeSinceLastSeen < 20000 // 20 segundos
+                    
+                    user = user.copy(isOnline = isActuallyOnline)
+                    android.util.Log.d("UserRepository", "Profile - User ${user.displayName}: isOnline=${user.isOnline}, timeSince=${timeSinceLastSeen}ms")
+                    
                     trySend(Resource.Success(user))
                 } else {
+                    android.util.Log.e("UserRepository", "User not found in snapshot")
                     trySend(Resource.Error("Usuario no encontrado"))
                 }
             }
         
-        awaitClose { listener.remove() }
+        awaitClose { 
+            android.util.Log.d("UserRepository", "Removing snapshot listener for user: $uid")
+            listener.remove() 
+        }
     }
     
     suspend fun updateUserProfile(uid: String, updates: Map<String, Any>): Resource<Unit> {
@@ -185,6 +201,35 @@ class UserRepository @Inject constructor(
         }
     }
     
+    fun getAllUsersFlow(currentUserId: String): Flow<Resource<List<User>>> = callbackFlow {
+        val listener = firestore.collection(Constants.USERS_COLLECTION)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(Resource.Error(error.message ?: "Error"))
+                    return@addSnapshotListener
+                }
+                
+                val now = System.currentTimeMillis()
+                val users = snapshot?.documents
+                    ?.mapNotNull { it.toObject(User::class.java) }
+                    ?.filter { it.uid != currentUserId }
+                    ?.map { user ->
+                        // Calcular online basándose en lastSeen
+                        val lastSeenMillis = user.lastSeen?.time ?: 0
+                        val timeSinceLastSeen = now - lastSeenMillis
+                        val isActuallyOnline = timeSinceLastSeen < 20000 // 20 segundos
+                        
+                        user.copy(isOnline = isActuallyOnline)
+                    }
+                    ?: emptyList()
+                
+                android.util.Log.d("UserRepository", "Emitting ${users.size} users, online count: ${users.count { it.isOnline }}")
+                trySend(Resource.Success(users))
+            }
+        
+        awaitClose { listener.remove() }
+    }
+    
     suspend fun updateFcmToken(uid: String, token: String): Resource<Unit> {
         return try {
             firestore.collection(Constants.USERS_COLLECTION)
@@ -194,6 +239,26 @@ class UserRepository @Inject constructor(
             Resource.Success(Unit)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error al actualizar token")
+        }
+    }
+    
+    suspend fun updateUserOnlineStatus(uid: String, isOnline: Boolean): Resource<Unit> {
+        return try {
+            val updates = hashMapOf<String, Any>(
+                "isOnline" to isOnline,
+                "lastSeen" to com.google.firebase.Timestamp.now()
+            )
+            
+            firestore.collection(Constants.USERS_COLLECTION)
+                .document(uid)
+                .update(updates)
+                .await()
+            
+            android.util.Log.d("UserRepository", "User $uid status updated to: ${if (isOnline) "online" else "offline"}")
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            android.util.Log.e("UserRepository", "Error updating online status: ${e.message}")
+            Resource.Error(e.message ?: "Error al actualizar estado")
         }
     }
 }

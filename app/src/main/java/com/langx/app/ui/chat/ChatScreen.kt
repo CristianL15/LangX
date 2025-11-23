@@ -3,6 +3,7 @@ package com.langx.app.ui.chat
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -83,14 +84,26 @@ fun ChatScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AsyncImage(
-                            model = otherUserInfo.photoUrl.ifEmpty { "https://ui-avatars.com/api/?name=${otherUserInfo.name}&background=random" },
-                            contentDescription = "Foto de ${otherUserInfo.name}",
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
+                        Box {
+                            AsyncImage(
+                                model = otherUserInfo.photoUrl.ifEmpty { "https://ui-avatars.com/api/?name=${otherUserInfo.name}&background=random" },
+                                contentDescription = "Foto de ${otherUserInfo.name}",
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                            // Indicador verde si está online
+                            if (otherUserInfo.isOnline) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(12.dp)
+                                        .background(androidx.compose.ui.graphics.Color.Green, CircleShape)
+                                        .border(2.dp, androidx.compose.ui.graphics.Color.Black, CircleShape)
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(otherUserInfo.name.ifEmpty { stringResource(R.string.chat_loading) })
                     }

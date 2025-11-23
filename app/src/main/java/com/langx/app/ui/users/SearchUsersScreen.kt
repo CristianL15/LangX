@@ -49,7 +49,7 @@ fun SearchUsersScreen(
     LaunchedEffect(Unit) {
         if (currentUserId.isNotEmpty()) {
             viewModel.loadCurrentUserProfile(currentUserId)
-            viewModel.searchUsers("", currentUserId)
+            viewModel.startListeningToUsers(currentUserId)
         }
     }
     
@@ -365,7 +365,7 @@ fun UserItem(
                             .clip(CircleShape)
                             .background(
                                 if (user.isOnline)
-                                    MaterialTheme.colorScheme.primary
+                                    androidx.compose.ui.graphics.Color.Green
                                 else
                                     MaterialTheme.colorScheme.outline
                             )

@@ -32,7 +32,8 @@ sealed class SendMessageState {
 
 data class OtherUserInfo(
     val name: String = "",
-    val photoUrl: String = ""
+    val photoUrl: String = "",
+    val isOnline: Boolean = false
 )
 
 @HiltViewModel
@@ -66,7 +67,8 @@ class ChatViewModel @Inject constructor(
                     val otherUser = result.data
                     _otherUserInfo.value = OtherUserInfo(
                         name = otherUser.displayName,
-                        photoUrl = otherUser.photoUrl
+                        photoUrl = otherUser.photoUrl,
+                        isOnline = otherUser.isOnline
                     )
                 }
             }
@@ -98,7 +100,8 @@ class ChatViewModel @Inject constructor(
                         pendingOtherUserInfo = userBasicInfo
                         _otherUserInfo.value = OtherUserInfo(
                             name = otherUser.displayName,
-                            photoUrl = otherUser.photoUrl
+                            photoUrl = otherUser.photoUrl,
+                            isOnline = otherUser.isOnline
                         )
                         _chatState.value = ChatState.Success(emptyList()) // Chat vacío hasta enviar primer mensaje
                         return@collect

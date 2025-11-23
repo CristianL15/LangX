@@ -42,10 +42,13 @@ class ProfileViewModel @Inject constructor(
             userRepository.getUserProfileFlow(userId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        _currentUser.value = result.data
-                        _profileState.value = ProfileState.Success(result.data!!)
+                        val user = result.data!!
+                        _currentUser.value = user
+                        android.util.Log.d("ProfileViewModel", "User loaded: ${user.displayName}, isOnline: ${user.isOnline}")
+                        _profileState.value = ProfileState.Success(user)
                     }
                     is Resource.Error -> {
+                        android.util.Log.e("ProfileViewModel", "Error loading profile: ${result.message}")
                         _profileState.value = ProfileState.Error(result.message ?: resourceProvider.getString(R.string.profile_load_error))
                     }
                     is Resource.Loading -> {

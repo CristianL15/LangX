@@ -9,6 +9,7 @@ import com.langx.app.util.Resource
 import com.langx.app.util.ResourceProvider
 import com.langx.app.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +32,9 @@ class SearchUsersViewModel @Inject constructor(
     private val _currentUserProfile = MutableStateFlow<User?>(null)
     val currentUserProfile: StateFlow<User?> = _currentUserProfile.asStateFlow()
     
+    private var currentUserId: String = ""
+    private var allUsers: List<User> = emptyList()
+    
     fun loadCurrentUserProfile(userId: String) {
         viewModelScope.launch {
             userRepository.getUserProfileFlow(userId).collect { result ->
@@ -41,21 +45,39 @@ class SearchUsersViewModel @Inject constructor(
         }
     }
     
-    fun searchUsers(query: String, currentUserId: String) {
+    fun startListeningToUsers(userId: String) {
+        currentUserId = userId
         viewModelScope.launch {
             _usersState.value = UsersState.Loading
             
-            val result = if (query.isBlank()) {
-                userRepository.getAllUsers(currentUserId)
-            } else {
-                userRepository.searchUsers(query, currentUserId)
+            userRepository.getAllUsersFlow(userId).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        allUsers = result.data ?: emptyList()
+                        _usersState.value = UsersState.Success(allUsers)
+                    }
+                    is Resource.Error -> {
+                        _usersState.value = UsersState.Error(result.message ?: resourceProvider.getString(R.string.user_search_error))
+                    }
+                    is Resource.Loading -> {
+                        _usersState.value = UsersState.Loading
+                    }
+                }
             }
-            
-            _usersState.value = when (result) {
-                is Resource.Success -> UsersState.Success(result.data ?: emptyList())
-                is Resource.Error -> UsersState.Error(result.message ?: resourceProvider.getString(R.string.user_search_error))
-                is Resource.Loading -> UsersState.Loading
+        }
+    }
+    
+    fun searchUsers(query: String, currentUserId: String) {
+        if (query.isBlank()) {
+            // Mostrar todos los usuarios
+            _usersState.value = UsersState.Success(allUsers)
+        } else {
+            // Filtrar usuarios localmente
+            val filteredUsers = allUsers.filter { user ->
+                user.displayName.contains(query, ignoreCase = true) ||
+                user.email.contains(query, ignoreCase = true)
             }
+            _usersState.value = UsersState.Success(filteredUsers)
         }
     }
     

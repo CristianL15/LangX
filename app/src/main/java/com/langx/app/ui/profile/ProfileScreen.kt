@@ -170,7 +170,7 @@ fun ProfileScreen(
                                 .clip(CircleShape)
                                 .background(
                                     if (user.isOnline) 
-                                        MaterialTheme.colorScheme.primary 
+                                        androidx.compose.ui.graphics.Color.Green 
                                     else 
                                         MaterialTheme.colorScheme.outline
                                 )
