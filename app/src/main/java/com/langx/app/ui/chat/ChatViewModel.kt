@@ -202,7 +202,7 @@ class ChatViewModel @Inject constructor(
         
         viewModelScope.launch {
             try {
-                // Obtener el idioma nativo del usuario actual
+                // Obtener el idioma nativo del usuario actual (idioma al que traducir)
                 android.util.Log.d("ChatViewModel", "Getting user profile for userId: $userId")
                 val userResult = userRepository.getUserProfile(userId)
                 if (userResult !is Resource.Success || userResult.data == null) {
@@ -213,22 +213,11 @@ class ChatViewModel @Inject constructor(
                 val userNativeLanguage = userResult.data.nativeLanguage.ifEmpty { "es" }
                 android.util.Log.d("ChatViewModel", "User native language: $userNativeLanguage")
                 
-                // Obtener el idioma del remitente
-                android.util.Log.d("ChatViewModel", "Getting sender profile for senderId: ${message.senderId}")
-                val senderResult = userRepository.getUserProfile(message.senderId)
-                if (senderResult !is Resource.Success || senderResult.data == null) {
-                    android.util.Log.e("ChatViewModel", "Failed to get sender profile")
-                    return@launch
-                }
+                // Traducir usando detección automática del idioma de origen
+                android.util.Log.d("ChatViewModel", "Auto-translating to $userNativeLanguage")
                 
-                val senderLanguage = senderResult.data.nativeLanguage.ifEmpty { "en" }
-                android.util.Log.d("ChatViewModel", "Sender language: $senderLanguage")
-                android.util.Log.d("ChatViewModel", "Translating from $senderLanguage to $userNativeLanguage")
-                
-                // Traducir el mensaje
-                val translationResult = translationService.translateText(
+                val translationResult = translationService.translateTextAuto(
                     text = message.text,
-                    sourceLanguage = senderLanguage,
                     targetLanguage = userNativeLanguage
                 )
                 

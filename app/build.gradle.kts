@@ -74,6 +74,9 @@ dependencies {
     // ML Kit Translation
     implementation(libs.mlkit.translate)
     
+    // ML Kit Language Identification
+    implementation(libs.mlkit.language.id)
+    
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
