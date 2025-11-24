@@ -53,11 +53,11 @@ class UserRepository @Inject constructor(
                 
                 var user = snapshot?.toObject(User::class.java)
                 if (user != null) {
-                    // Calcular online basándose en lastSeen
+                    // Calcular online basándose en lastSeen con mayor tolerancia
                     val now = System.currentTimeMillis()
                     val lastSeenMillis = user.lastSeen?.time ?: 0
                     val timeSinceLastSeen = now - lastSeenMillis
-                    val isActuallyOnline = timeSinceLastSeen < 20000 // 20 segundos
+                    val isActuallyOnline = timeSinceLastSeen < 30000 // 30 segundos (compensar delay de fire-and-forget)
                     
                     user = user.copy(isOnline = isActuallyOnline)
                     android.util.Log.d("UserRepository", "Profile - User ${user.displayName}: isOnline=${user.isOnline}, timeSince=${timeSinceLastSeen}ms")
@@ -214,10 +214,10 @@ class UserRepository @Inject constructor(
                     ?.mapNotNull { it.toObject(User::class.java) }
                     ?.filter { it.uid != currentUserId }
                     ?.map { user ->
-                        // Calcular online basándose en lastSeen
+                        // Calcular online basándose en lastSeen con mayor tolerancia
                         val lastSeenMillis = user.lastSeen?.time ?: 0
                         val timeSinceLastSeen = now - lastSeenMillis
-                        val isActuallyOnline = timeSinceLastSeen < 20000 // 20 segundos
+                        val isActuallyOnline = timeSinceLastSeen < 30000 // 30 segundos (compensar delay de fire-and-forget)
                         
                         user.copy(isOnline = isActuallyOnline)
                     }
