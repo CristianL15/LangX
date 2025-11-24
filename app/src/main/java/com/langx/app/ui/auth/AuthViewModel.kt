@@ -29,9 +29,13 @@ class AuthViewModel @Inject constructor(
             val uid = authRepository.currentUser?.uid ?: ""
             _authState.value = AuthState.Authenticated(uid)
             
-            // Marcar como online si ya está autenticado (app restart)
+            // Marcar como online de forma asíncrona (no bloquea)
             viewModelScope.launch {
-                authRepository.updateUserOnlineStatus(uid, true)
+                try {
+                    authRepository.updateUserOnlineStatus(uid, true)
+                } catch (e: Exception) {
+                    // Ignorar errores de presencia para no afectar login
+                }
             }
         } else {
             _authState.value = AuthState.Unauthenticated
@@ -97,9 +101,17 @@ class AuthViewModel @Inject constructor(
     
     fun logout() {
         viewModelScope.launch {
-            // Marcar como offline antes de cerrar sesión
+            _authState.value = AuthState.Loading
+            
+            // Marcar como offline de forma asíncrona (no bloquea el logout)
             authRepository.currentUser?.uid?.let { uid ->
-                authRepository.updateUserOnlineStatus(uid, false)
+                launch {
+                    try {
+                        authRepository.updateUserOnlineStatus(uid, false)
+                    } catch (e: Exception) {
+                        // Ignorar errores de presencia
+                    }
+                }
             }
             
             authRepository.logout()

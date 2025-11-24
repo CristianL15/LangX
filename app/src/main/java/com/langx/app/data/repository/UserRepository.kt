@@ -249,12 +249,17 @@ class UserRepository @Inject constructor(
                 "lastSeen" to com.google.firebase.Timestamp.now()
             )
             
+            // NO usar await() - fire and forget para no bloquear
             firestore.collection(Constants.USERS_COLLECTION)
                 .document(uid)
                 .update(updates)
-                .await()
+                .addOnSuccessListener {
+                    android.util.Log.d("UserRepository", "User $uid status updated to: ${if (isOnline) "online" else "offline"}")
+                }
+                .addOnFailureListener { e ->
+                    android.util.Log.e("UserRepository", "Error updating online status: ${e.message}")
+                }
             
-            android.util.Log.d("UserRepository", "User $uid status updated to: ${if (isOnline) "online" else "offline"}")
             Resource.Success(Unit)
         } catch (e: Exception) {
             android.util.Log.e("UserRepository", "Error updating online status: ${e.message}")

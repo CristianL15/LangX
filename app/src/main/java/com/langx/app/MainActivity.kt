@@ -50,11 +50,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         
-        // Marcar usuario como online cuando inicia la app
+        // Marcar usuario como online de forma asíncrona (no bloquea onCreate)
         auth.currentUser?.uid?.let { uid ->
             android.util.Log.d("MainActivity", "onCreate: Setting user $uid online")
             lifecycleScope.launch {
-                userRepository.updateUserOnlineStatus(uid, true)
+                try {
+                    userRepository.updateUserOnlineStatus(uid, true)
+                } catch (e: Exception) {
+                    android.util.Log.e("MainActivity", "Error updating online status", e)
+                }
             }
         }
         
@@ -71,8 +75,12 @@ class MainActivity : ComponentActivity() {
         auth.currentUser?.uid?.let { uid ->
             android.util.Log.d("MainActivity", "onResume: Setting user $uid online immediately")
             lifecycleScope.launch {
-                // Actualización inmediata
-                userRepository.updateUserOnlineStatus(uid, true)
+                try {
+                    // Actualización inmediata
+                    userRepository.updateUserOnlineStatus(uid, true)
+                } catch (e: Exception) {
+                    android.util.Log.e("MainActivity", "Error updating online status", e)
+                }
             }
             // Luego comenzar actualizaciones periódicas
             startPresenceUpdates(uid)
@@ -81,24 +89,32 @@ class MainActivity : ComponentActivity() {
     
     override fun onPause() {
         super.onPause()
-        // Usuario sale de la app - detener actualizaciones y marcar como offline INMEDIATAMENTE
+        // Usuario sale de la app - detener actualizaciones y marcar como offline
         stopPresenceUpdates()
         auth.currentUser?.uid?.let { uid ->
             android.util.Log.d("MainActivity", "onPause: Setting user $uid offline immediately")
             lifecycleScope.launch {
-                userRepository.updateUserOnlineStatus(uid, false)
+                try {
+                    userRepository.updateUserOnlineStatus(uid, false)
+                } catch (e: Exception) {
+                    android.util.Log.e("MainActivity", "Error updating offline status", e)
+                }
             }
         }
     }
     
     override fun onDestroy() {
         super.onDestroy()
-        // App se cierra - detener actualizaciones y marcar como offline INMEDIATAMENTE
+        // App se cierra - detener actualizaciones y marcar como offline
         stopPresenceUpdates()
         auth.currentUser?.uid?.let { uid ->
             android.util.Log.d("MainActivity", "onDestroy: Setting user $uid offline immediately")
             lifecycleScope.launch {
-                userRepository.updateUserOnlineStatus(uid, false)
+                try {
+                    userRepository.updateUserOnlineStatus(uid, false)
+                } catch (e: Exception) {
+                    android.util.Log.e("MainActivity", "Error updating offline status", e)
+                }
             }
         }
     }

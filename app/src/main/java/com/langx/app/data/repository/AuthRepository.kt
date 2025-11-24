@@ -30,8 +30,12 @@ class AuthRepository @Inject constructor(
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val user = result.user!!
             
-            // Marcar usuario como online
-            updateUserOnlineStatus(user.uid, true)
+            // Marcar usuario como online de forma asíncrona (no bloquea login)
+            try {
+                updateUserOnlineStatus(user.uid, true)
+            } catch (e: Exception) {
+                // Ignorar errores de presencia
+            }
             
             Resource.Success(user)
         } catch (e: Exception) {
@@ -108,8 +112,12 @@ class AuthRepository @Inject constructor(
                     .await()
             }
             
-            // Siempre marcar como online al hacer login
-            updateUserOnlineStatus(user.uid, true)
+            // Marcar como online de forma asíncrona (no bloquea login)
+            try {
+                updateUserOnlineStatus(user.uid, true)
+            } catch (e: Exception) {
+                // Ignorar errores de presencia
+            }
             
             Resource.Success(user)
         } catch (e: Exception) {
@@ -141,7 +149,14 @@ class AuthRepository @Inject constructor(
     
     suspend fun logout(): Resource<Unit> {
         return try {
-            currentUser?.uid?.let { updateUserOnlineStatus(it, false) }
+            // Marcar como offline de forma asíncrona (no bloquea logout)
+            currentUser?.uid?.let { uid ->
+                try {
+                    updateUserOnlineStatus(uid, false)
+                } catch (e: Exception) {
+                    // Ignorar errores de presencia
+                }
+            }
             auth.signOut()
             Resource.Success(Unit)
         } catch (e: Exception) {
@@ -156,12 +171,16 @@ class AuthRepository @Inject constructor(
                 "lastSeen" to com.google.firebase.Timestamp.now()
             )
             
+            // NO usar await() - fire and forget para no bloquear
             firestore.collection(Constants.USERS_COLLECTION)
                 .document(uid)
                 .update(updates)
-                .await()
-                
-            android.util.Log.d("AuthRepository", "User $uid status updated to: ${if (isOnline) "online" else "offline"}")
+                .addOnSuccessListener {
+                    android.util.Log.d("AuthRepository", "User $uid status updated to: ${if (isOnline) "online" else "offline"}")
+                }
+                .addOnFailureListener { e ->
+                    android.util.Log.e("AuthRepository", "Error updating status: ${e.message}")
+                }
         } catch (e: Exception) {
             android.util.Log.e("AuthRepository", "Error updating status: ${e.message}")
         }
